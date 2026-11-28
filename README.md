@@ -45,7 +45,7 @@ python -m http.server 8080
 
 ## 测试
 
-7 套自动化测试，均基于 Node + Canvas mock，无需浏览器：
+8 套自动化测试，均基于 Node + Canvas mock，无需浏览器：
 
 ```bash
 node tools/smoke-test.js    # 全流程：菜单/关卡/建造/战斗/进化/无限/双Boss/结算引导
@@ -55,6 +55,7 @@ node tools/meta-test.js     # 图鉴/成就/每日/设置/三技能/英雄
 node tools/art-test.js      # 35 个进化形态全部可渲染
 node tools/ultimate-test.js # 7 种植物究极专属技能
 node tools/ad-test.js       # 广告频控与防重复领取
+node tools/level-test.js    # 波次密度/时长、逐关解锁、4 套地图轮换
 ```
 
 ## 文档
