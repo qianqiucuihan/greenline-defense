@@ -15,7 +15,9 @@
       daily: { lastClaimDate: '', streak: 0, lastWinDate: '' },
       infinite: { bestWave: 0, todayWave: 0, lastDate: '' },
       achievements: {},
-      stats: { totalKills: 0, bossKills: 0, ultimates: 0 }
+      stats: { totalKills: 0, bossKills: 0, ultimates: 0 },
+      // v0.8：玩家核心的自定义名字（照片单独存一个键，避免主存档反复写大字符串）
+      core: { name: '绿野核心' }
     };
   }
 
@@ -63,6 +65,33 @@
       return this.data.unlockedPlants.indexOf(id) >= 0;
     },
 
+    // 核心形象照片：单独键存储，只存本机、不上传服务器（未成年人隐私要求）
+    getCorePhoto: function () {
+      return GL.Platform.getStorage('gl_core_photo') || '';
+    },
+
+    setCorePhoto: function (value) {
+      GL.Platform.setStorage('gl_core_photo', value || '');
+      if (GL.CoreAvatar) GL.CoreAvatar.invalidate();
+    },
+
+    getCoreName: function () {
+      var cfg = GL.Config.CORE || {};
+      var name = this.data.core && this.data.core.name;
+      return name || cfg.defaultName || '核心';
+    },
+
+    setCoreName: function (name) {
+      var cfg = GL.Config.CORE || {};
+      var max = cfg.maxNameLen || 6;
+      var v = String(name || '').replace(/\s+/g, '').slice(0, max);
+      if (!v) return false;
+      this.data.core = this.data.core || {};
+      this.data.core.name = v;
+      this.save();
+      return true;
+    },
+
     // 通关关卡 n 后解锁对应植物，返回本次新解锁的植物名（供结算页提示）
     unlockPlantsForLevel: function (n) {
       var gained = [];
@@ -80,6 +109,9 @@
     reset: function () {
       this.data = defaults();
       this.save();
+      // 重置存档时一并清掉自定义核心形象，避免残留照片
+      GL.Platform.setStorage('gl_core_photo', '');
+      if (GL.CoreAvatar) GL.CoreAvatar.invalidate();
     }
   };
 
