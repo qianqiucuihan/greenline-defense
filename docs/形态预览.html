@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>绿野防线 · 35 形态美术预览</title>
+<style>
+  :root{--ink:#1f2a1b;--ink2:#4a5544;--muted:#8b9486;--paper:#f6f2e6;--card:#fffdf7;--line:#e2dcc9;--gold:#c98a12;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:radial-gradient(1200px 600px at 12% -10%, #eef6e2 0%, transparent 60%),var(--paper);
+    color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    padding:30px 22px 60px;}
+  header{max-width:1180px;margin:0 auto 20px;}
+  .eyebrow{font-size:12px;letter-spacing:.22em;color:var(--gold);font-weight:700;}
+  h1{font-size:28px;margin:8px 0;}
+  .sub{color:var(--ink2);font-size:14px;max-width:820px;}
+  .tools{margin-top:14px;display:flex;align-items:center;gap:14px;font-size:13px;color:var(--ink2);}
+  .tools label{display:flex;align-items:center;gap:6px;cursor:pointer;background:#fff;border:1px solid var(--line);
+    padding:7px 12px;border-radius:999px;}
+  .hint{color:var(--muted);font-size:12px;}
+
+  .board{max-width:1180px;margin:18px auto 0;background:var(--card);border:1px solid var(--line);
+    border-radius:18px;padding:18px 14px;box-shadow:0 12px 30px rgba(60,70,40,.07);}
+  .row{display:grid;grid-template-columns:120px repeat(5,1fr);gap:8px;align-items:center;
+    border-top:1px dashed var(--line);padding:10px 0;}
+  .row:first-child{border-top:none;}
+  .pname{font-size:13px;font-weight:600;color:#2c4a12;display:flex;flex-direction:column;gap:2px;}
+  .pname .role{font-size:10.5px;color:#fff;background:#8b9486;border-radius:5px;padding:1px 6px;align-self:flex-start;}
+  .pname .role.air{background:var(--gold);}
+  .cell{display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .cell canvas{width:100%;max-width:170px;aspect-ratio:1/1;border-radius:14px;
+    background:radial-gradient(circle at 50% 42%, #a9dc7d 0%, #93cf63 62%, #86c257 100%);}
+  .cell .lb{font-size:11px;color:var(--ink2);text-align:center;line-height:1.25;}
+  .cell .lb b{color:var(--gold);}
+  body.silo .cell canvas{filter:brightness(0) saturate(0);}
+  footer{max-width:1180px;margin:22px auto 0;font-size:12.5px;color:var(--muted);}
+  .note{background:#fff8e6;border:1px solid #f0e0b0;border-radius:12px;padding:12px 14px;color:#6b5417;font-size:12.5px;margin-top:12px;}
+  @media (max-width:760px){ .row{grid-template-columns:70px repeat(5,1fr);} .cell canvas{max-width:100%;} }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">GREEN LINE DEFENSE · ART PREVIEW</div>
+  <h1>35 形态美术预览（水果特攻队）</h1>
+  <p class="sub">7 种植物 × 5 段进化，全部由 Canvas 程序化绘制。造型按名字设计：葡萄串、椰眼纤维、梨形轮廓、火龙果鳞片、榴莲尖刺、荔枝疙瘩与电弧、五角星杨桃。</p>
+  <div class="tools">
+    <label><input type="checkbox" id="silo" /> 只看剪影（检验缩小后能否认出）</label>
+    <span class="hint">剪影模式下如果两株植物分不清，说明造型还需拉开差异</span>
+  </div>
+</header>
+
+<div class="board" id="board"></div>
+
+<footer>
+  <div class="note">
+    <b>验收要点：</b>① Lv1 到究极是否能一眼看出"变强了"；② 不看名字能否猜出是哪种水果；③ 缩到 48px（手机上约指甲盖大小）是否还能分辨；④ 究极金冠是否统一。
+  </div>
+</footer>
+
+<!-- INLINE:SCRIPTS -->
+<script>
+/* src/core/Global.js */
+// 全局命名空间与通用工具（浏览器 / 微信小游戏 / 抖音小游戏共用）
+(function (root) {
+  'use strict';
+  var GL = root.GL || (root.GL = {});
+  GL.root = root;
+
+  GL.DESIGN = {
+    width: 750,
+    height: 1334,
+    topHud: 110,
+    bottomBar: 130,
+    fieldTop: 110,
+    fieldBottom: 1204
+  };
+
+  GL.Scene = {
+    MENU: 'menu',
+    LEVELS: 'levels',
+    BATTLE: 'battle',
+    RESULT: 'result',
+    CODEX: 'codex',
+    ACHIEVEMENTS: 'achievements',
+    DAILY: 'daily',
+    SETTINGS: 'settings',
+    CORE: 'core',
+    INFINITE_RESULT: 'infiniteResult'
+  };
+
+  GL.Utils = {
+    clamp: function (v, a, b) { return v < a ? a : (v > b ? b : v); },
+    dist: function (x1, y1, x2, y2) { var dx = x1 - x2, dy = y1 - y2; return Math.sqrt(dx * dx + dy * dy); },
+    rand: function (a, b) { return a + Math.random() * (b - a); },
+    randInt: function (a, b) { return Math.floor(a + Math.random() * (b - a + 1)); },
+    choice: function (arr) { return arr[Math.floor(Math.random() * arr.length)]; },
+    inRect: function (x, y, r) { return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h; },
+    inCircle: function (x, y, cx, cy, radius) { return GL.Utils.dist(x, y, cx, cy) <= radius; },
+    roundRect: function (ctx, x, y, w, h, r) {
+      var rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    },
+    fillRound: function (ctx, x, y, w, h, r, color) {
+      GL.Utils.roundRect(ctx, x, y, w, h, r);
+      ctx.fillStyle = color;
+      ctx.fill();
+    },
+    text: function (ctx, str, x, y, size, color, align, weight) {
+      ctx.font = (weight || '400') + ' ' + size + 'px sans-serif';
+      ctx.fillStyle = color || '#2C2C2A';
+      ctx.textAlign = align || 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(str, x, y);
+    }
+  };
+})(typeof window !== 'undefined' ? window : (typeof GameGlobal !== 'undefined' ? GameGlobal : this));
+
+</script>
+<script>
+/* src/config/Config.js */
+// 全部数值集中在配置表，对应文档第 2 章与 11.4 待办清单（灰盒初值）
+(function (root) {
+  'use strict';
+  var GL = root.GL;
+
+  // tag 用于建造菜单的能力标签，帮助玩家（尤其儿童）快速理解职能
+  // v0.9：改名为「水果特攻队」——家庭常见水果 + 职能，名字即功能
+  var PLANTS = {
+    beanflower:  { id: 'beanflower',  name: '葡萄射手',   tag: '单体', role: 'ranged',  cost: 100, cd: 3,  hp: 120, damage: 10, interval: 0.8, range: 260, color: '#8E5BB8', dark: '#4E2C71' },
+    hardnut:     { id: 'hardnut',     name: '椰子盾卫',   tag: '阻挡', role: 'block',   cost: 50,  cd: 8,  hp: 500, damage: 0,  interval: 0,   range: 0,   color: '#A9764A', dark: '#5E3C1C' },
+    frostmush:   { id: 'frostmush',   name: '冰霜雪梨',   tag: '减速', role: 'slow',    cost: 150, cd: 10, hp: 130, damage: 8,  interval: 1.2, range: 180, color: '#86CFE0', dark: '#2E7A93', slow: 0.4, slowTime: 2 },
+    flamecherry: { id: 'flamecherry', name: '火龙果炮',   tag: '范围', role: 'aoe',     cost: 150, cd: 18, hp: 80,  damage: 180, interval: 0,   range: 120, color: '#E85A8A', dark: '#9B1E4A', oneShot: true },
+    chomper:     { id: 'chomper',     name: '大嘴榴莲',   tag: '啃咬', role: 'melee',   cost: 150, cd: 10, hp: 180, damage: 130, interval: 4.0, range: 95,  color: '#C9A227', dark: '#6E5A12' },
+    vine:        { id: 'vine',        name: '荔枝电网',   tag: '连锁', role: 'chain',   cost: 200, cd: 14, hp: 140, damage: 24, interval: 1.1, range: 230, color: '#C23B33', dark: '#701C16', chain: 3 },
+    dandelion:   { id: 'dandelion',   name: '杨桃飞镖',   tag: '对空', role: 'air',     cost: 150, cd: 12, hp: 120, damage: 35, interval: 1.0, range: 300, color: '#E8D44D', dark: '#8A7A12', airOnly: true }
+  };
+
+  // v0.8：解锁顺序按"能力需求"排——对空植物必须早于第一批飞行敌人
+  // 通关第 n 关后解锁对应植物；第 1 关开局已有 beanflower/hardnut
+  var PLANT_UNLOCK = {
+    beanflower: 1, hardnut: 1, frostmush: 2, dandelion: 3,
+    flamecherry: 4, chomper: 5, vine: 6
+  };
+
+  var EVOLUTION = {
+    names: {
+      beanflower:  ['葡萄射手', '双串葡萄', '三连葡萄', '葡萄机枪手', '星域葡萄王'],
+      hardnut:     ['椰子盾卫', '铁皮椰子', '冰甲椰子', '熔岩椰子', '双界椰子王'],
+      frostmush:   ['冰霜雪梨', '双心雪梨', '冰晶雪梨', '极寒雪梨', '永冻雪梨皇'],
+      flamecherry: ['火龙果炮', '双心火龙果', '烈焰火龙果', '熔心火龙果', '炎爆火龙神'],
+      chomper:     ['大嘴榴莲', '大口榴莲', '铁齿榴莲', '巨口榴莲', '吞天榴莲王'],
+      vine:        ['荔枝电网', '双枝荔枝', '雷枝荔枝', '雷暴荔枝', '天罚荔枝王'],
+      dandelion:   ['杨桃飞镖', '双星杨桃', '飞羽杨桃', '旋风杨桃', '风神杨桃王']
+    },
+    cost: [0, 100, 200, 350, 600],
+    damageMul: [1, 1.6, 2.4, 3.5, 5.5],
+    hpMul: [1, 1.5, 2.2, 3.0, 4.0],
+    sizeAdd: [0, 0.15, 0.30, 0.45, 0.60],
+    unlockAt: [0, 0, 3, 8, 12],
+    ultimate: {
+      beanflower: '子弹贯穿 3 个目标',
+      hardnut: '被摧毁时对周围造成 200 伤害并冰冻 2 秒',
+      frostmush: '减速提升至 70% 并周期造成冰晶伤害',
+      flamecherry: '爆炸范围 +50% 且留下灼烧区域',
+      chomper: '咀嚼时间减半且击杀返还 30 绿能',
+      vine: '弹射目标 +3 个',
+      dandelion: '可攻击隐身敌人且伤害翻倍'
+    },
+    // v0.6：究极技能参数化，供战斗层统一读取
+    ultimateFx: {
+      beanflower:  { pierce: 3 },
+      hardnut:     { deathDamage: 200, deathRadius: 160, freeze: 2 },
+      frostmush:   { slow: 0.7, shardDamage: 12, shardInterval: 2 },
+      flamecherry: { radiusMul: 1.5, burnDamage: 30, burnDuration: 3 },
+      chomper:     { chewMul: 0.5, killRefund: 30 },
+      vine:        { chainBonus: 3 },
+      dandelion:   { canHitStealth: true }
+    }
+  };
+
+  var ENEMIES = {
+    zombie:     { id: 'zombie',     name: '普通僵尸', hp: 60,   speed: 35, armor: 0,    reward: 20,  color: '#8C9C6E', radius: 18 },
+    cone:       { id: 'cone',       name: '路障僵尸', hp: 130,  speed: 35, armor: 0.15, reward: 26,  color: '#C88B4A', radius: 19 },
+    bucket:     { id: 'bucket',     name: '铁桶僵尸', hp: 260,  speed: 28, armor: 0.30, reward: 34,  color: '#93A3B4', radius: 20 },
+    runner:     { id: 'runner',     name: '疾行僵尸', hp: 55,   speed: 75, armor: 0,    reward: 24,  color: '#D67A5B', radius: 16 },
+    bat:        { id: 'bat',        name: '飞行蝠',   hp: 80,   speed: 60, armor: 0,    reward: 28,  color: '#7B6BB0', radius: 16, flying: true },
+    stealth:    { id: 'stealth',    name: '隐身刺客', hp: 110,  speed: 50, armor: 0.1,  reward: 36,  color: '#5C6478', radius: 18, stealth: true },
+    healer:     { id: 'healer',     name: '治疗师',   hp: 100,  speed: 30, armor: 0,    reward: 40,  color: '#57A87E', radius: 18, healer: true },
+    boss:       { id: 'boss',       name: '机械巨兽', hp: 1500, speed: 18, armor: 0.25, reward: 200, color: '#6E4B8C', radius: 34, boss: true },
+    // 大 Boss「铁桶王」：铁桶僵尸的王者形态，几何图形绘制，零额外美术成本
+    // 特性：高护甲、50% 减速抗性、每 7 秒召唤 2 只普通僵尸、漏怪扣 8 点核心生命
+    bucketking: { id: 'bucketking', name: '铁桶王', hp: 3000, speed: 20, armor: 0.35, reward: 300, color: '#8FA3B8', radius: 44, boss: true, slowResist: 0.5, summonEvery: 7, summonType: 'zombie', summonCount: 2, coreDamage: 8 }
+  };
+
+  // 关卡：1 章 12 关。每关 8~14 波，中部 1 个小 Boss，末波 1 个大 Boss。
+  // 小 Boss = 路障僵尸放大版（复用美术）；大 Boss = 铁桶王（几何绘制）。
+  function makeLevel(n) {
+    var waves = [];
+    var count = 10 + Math.floor(n / 2);         // 第1关 10 波，第12关 16 波
+    var miniWave = Math.ceil(count * 0.6);      // 小 Boss 出现在约 60% 处
+    for (var w = 1; w <= count; w++) {
+      var groups = [];
+      // v0.7：第 1-2 关保持新手宽松，第 3 关起明显加量
+      var density = n <= 2 ? 1 : (n <= 6 ? 1.5 : 2.2);
+      var base = Math.round((5 + w * 2 + n) * density);
+      groups.push({ enemy: 'zombie', count: base, interval: Math.max(0.5, 1.0 - n * 0.02) });
+      if (n >= 2 && w >= 2) groups.push({ enemy: 'runner', count: Math.floor(w * 1.2), interval: 0.8 });
+      // 飞行敌人从第 5 关起：此时玩家已通过第 3 关解锁对空植物，避免"打不到又躲不开"
+      if (n >= 5 && w >= 3) groups.push({ enemy: 'bat', count: Math.floor(w), interval: 0.9 });
+      if (n >= 5 && w >= 4) groups.push({ enemy: 'cone', count: Math.floor(w * 0.9), interval: 1.0 });
+      // 隐身敌人从第 8 关起：此时范围/连锁植物均已解锁，可破隐
+      if (n >= 8 && w >= 5) groups.push({ enemy: 'stealth', count: Math.floor(w * 0.6), interval: 1.2 });
+
+      // 小 Boss：路障僵尸放大 1.7 倍、3 倍血量（第 1 关也出现，提前建立 Boss 预期）
+      if (w === miniWave) {
+        groups.push({ enemy: 'cone', count: 1, interval: 1, mods: { hpMul: 3, scale: 1.7, rewardMul: 4, miniBoss: true } });
+      }
+      // 大 Boss：每关末波必有；血量随关卡成长，第 1 关为削弱版以便新手过关
+      if (w === count) {
+        groups.push({ enemy: 'bucketking', count: 1, interval: 1,
+          mods: { hpMul: n === 1 ? 0.45 : 0.8 + n * 0.06 } });
+      }
+      // v0.7：波次间隔 4.5 秒，重叠生成，节奏明显加快
+      waves.push({ id: w, delay: w === 1 ? 0 : 4.5, groups: groups });
+    }
+    return {
+      id: '1-' + n,
+      name: '第 1 章 · 第 ' + n + ' 关',
+      prepTime: n === 1 ? 20 : 14,
+      startEnergy: n === 1 ? 400 : 300 + n * 10,
+      energyPerSec: 8,
+      waveBonus: 80,
+      coreHp: n === 1 ? 20 : 15,
+      waves: waves
+    };
+  }
+
+  var LEVELS = {};
+  for (var i = 1; i <= 12; i++) LEVELS['1-' + i] = makeLevel(i);
+
+  var INFINITE = {
+    unlockStars: 15,
+    hpGrowth: 0.06,
+    speedGrowth: 0.008,
+    speedCap: 1.6,
+    dropGrowth: 0.02,
+    eliteEvery: 5,
+    bossEvery: 10,
+    supplyEvery: 10,
+    maxAlive: 60,
+    startEnergy: 400,
+    coreHp: 20
+  };
+
+  var SKILLS = {
+    meteor:     { id: 'meteor',     name: '流星雨',   damage: 220, radius: 150, cd: 60, uses: 2, needStars: 0,  target: true },
+    reinforce:  { id: 'reinforce',  name: '援军召唤', duration: 15, cd: 45, uses: 2, needStars: 6,  target: false },
+    tide:       { id: 'tide',       name: '绿能潮汐', energy: 180, cd: 90, uses: 1, needStars: 12, target: false }
+  };
+
+  var ACHIEVEMENTS = [
+    { id: 'first_win',    name: '初战告捷',   desc: '通关任意一关',                 check: 'winAny' },
+    { id: 'three_star',   name: '完美防守',   desc: '任意关卡获得 3 星',           check: 'threeStar' },
+    { id: 'first_ultimate', name: '究极之力', desc: '培育出第一株究极植物',        check: 'ultimate' },
+    { id: 'chapter1',     name: '绿野守护者', desc: '通关第 1 章全部 12 关',        check: 'chapter1' },
+    { id: 'infinite10',   name: '不屈防线',   desc: '无限模式坚持到第 10 波',       check: 'infinite10' },
+    { id: 'infinite30',   name: '钢铁长城',   desc: '无限模式坚持到第 30 波',       check: 'infinite30' },
+    { id: 'boss_slayer',  name: '铁桶克星',   desc: '击败大 Boss 铁桶王',           check: 'bossKill' },
+    { id: 'collector',    name: '植物收藏家', desc: '解锁全部 7 种植物',            check: 'allPlants' }
+  ];
+
+  var DAILY = {
+    // 每日挑战：固定种子生成，每天一关，胜利奖励绿能与星星进度
+    energyBonus: 200,
+    starBonus: 0,
+    waves: 8,
+    startEnergy: 400,
+    coreHp: 15
+  };
+
+  // v0.6：广告位与频次配置（对应文档 5.1，儿童向已收紧）
+  // adUnitId 为占位值，提审前替换为微信/抖音后台申请的真实广告位 ID
+  var ADS = {
+    enabled: true,
+    unitIds: {
+      rewardedRevive:  'adunit-placeholder-revive',
+      rewardedDouble:  'adunit-placeholder-double',
+      rewardedDaily:   'adunit-placeholder-daily',
+      interstitial:    'adunit-placeholder-interstitial',
+      banner:          'adunit-placeholder-banner'
+    },
+    limits: {
+      revivePerRun: 1,
+      doublePerLevel: 1,
+      dailyPerDay: 2,
+      interstitialMinGapSec: 300,
+      interstitialPerDay: 2
+    }
+  };
+
+  var HERO = {
+    // 英雄队长：默认全自动，儿童无需操作
+    damage: 16,
+    interval: 0.9,
+    range: 190,
+    hp: 300
+  };
+
+  // v0.8：玩家核心的自定义（命名 + 本机照片），照片只存本机、不上传
+  var CORE = {
+    defaultName: '绿野核心',
+    names: ['绿野核心', '萝卜队长', '小南瓜', '能量花苞', '星星堡垒', '西瓜小屋'],
+    maxNameLen: 6,
+    photoSize: 256
+  };
+
+  GL.Config = {
+    PLANTS: PLANTS,
+    EVOLUTION: EVOLUTION,
+    ENEMIES: ENEMIES,
+    LEVELS: LEVELS,
+    INFINITE: INFINITE,
+    SKILLS: SKILLS,
+    ACHIEVEMENTS: ACHIEVEMENTS,
+    DAILY: DAILY,
+    ADS: ADS,
+    PLANT_UNLOCK: PLANT_UNLOCK,
+    HERO: HERO,
+    CORE: CORE,
+    plantList: ['beanflower', 'hardnut', 'frostmush', 'flamecherry', 'chomper', 'vine', 'dandelion']
+  };
+})(typeof window !== 'undefined' ? window : (typeof GameGlobal !== 'undefined' ? GameGlobal : this));
+
+</script>
+<script>
+/* src/game/ArtRenderer.js */
+// 程序化美术（v0.9 水果特攻队版）：7 种植物 × 5 段形态，全部 Canvas 路径绘制，零外部图片资源。
+// 造型与命名一一对应：葡萄串 / 椰子 / 雪梨 / 火龙果 / 榴莲 / 荔枝 / 杨桃。
+// 递进规则：数量（串/果/刺/籽）→ 武装（炮管/铁箍/冰晶/熔岩/电弧）→ 究极（金冠 + 光环 + 星饰）。
+(function (root) {
+  'use strict';
+  var GL = root.GL;
+  var U = GL.Utils;
+
+  function star(ctx, x, y, r, color) {
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var a = -Math.PI / 2 + i * Math.PI / 5;
+      var rr = i % 2 === 0 ? r : r * 0.45;
+      var px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); 
+    }
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function eyes(ctx, r, color) {
+    ctx.beginPath();
+    ctx.arc(-r * 0.3, -r * 0.12, Math.max(2.2, r * 0.09), 0, Math.PI * 2);
+    ctx.arc(r * 0.3, -r * 0.12, Math.max(2.2, r * 0.09), 0, Math.PI * 2);
+    ctx.fillStyle = color || '#1F2A1B';
+    ctx.fill();
+  }
+
+  // 叶子：椭圆 + 叶脉，作为整套美术的统一元素（成族规则）
+  function leaf(ctx, x, y, rx, ry, rot, color, vein) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot || 0);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = color || '#3B6D11';
+    ctx.fill();
+    if (vein) {
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.8, 0);
+      ctx.lineTo(rx * 0.8, 0);
+      ctx.strokeStyle = vein;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 尖刺环：榴莲/椰子用，数量随等级增长
+  function spikes(ctx, cx, cy, radius, count, len, color) {
+    for (var i = 0; i < count; i++) {
+      var a = i / count * Math.PI * 2;
+      var x1 = cx + Math.cos(a - 0.12) * radius;
+      var y1 = cy + Math.sin(a - 0.12) * radius;
+      var x2 = cx + Math.cos(a) * (radius + len);
+      var y2 = cy + Math.sin(a) * (radius + len);
+      var x3 = cx + Math.cos(a + 0.12) * radius;
+      var y3 = cy + Math.sin(a + 0.12) * radius;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.lineTo(x3, y3);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+  }
+
+  var ArtRenderer = {
+    // 主入口：根据植物类型与等级绘制
+    drawPlant: function (ctx, plant) {
+      var lv = plant.level;
+      var cfg = plant.cfg;
+      var base = 26 * plant.size;
+      ctx.save();
+      ctx.translate(plant.x, plant.y);
+      if (plant.flash > 0) { ctx.shadowColor = '#FFFFFF'; ctx.shadowBlur = 20; }
+
+      // 等级 4 起的常驻微光 / 究极光环
+      if (lv >= 4) {
+        ctx.beginPath();
+        ctx.arc(0, 0, base * 1.5, 0, Math.PI * 2);
+        ctx.strokeStyle = lv >= 5 ? 'rgba(242,193,78,0.85)' : 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = lv >= 5 ? 4 : 2;
+        ctx.stroke();
+      }
+
+      switch (plant.type) {
+        case 'beanflower':  this.grape(ctx, base, lv, cfg); break;
+        case 'hardnut':     this.coconut(ctx, base, lv, cfg); break;
+        case 'frostmush':   this.pear(ctx, base, lv, cfg); break;
+        case 'flamecherry': this.dragon(ctx, base, lv, cfg); break;
+        case 'chomper':     this.durian(ctx, base, lv, cfg); break;
+        case 'vine':        this.lychee(ctx, base, lv, cfg); break;
+        case 'dandelion':   this.starfruit(ctx, base, lv, cfg); break;
+        default: break;
+      }
+
+      // 究极专属：金冠 + 环绕星星
+      if (lv >= 5) {
+        ctx.beginPath();
+        ctx.moveTo(-base * 0.55, -base * 1.05);
+        ctx.lineTo(-base * 0.55, -base * 1.5);
+        ctx.lineTo(-base * 0.2, -base * 1.2);
+        ctx.lineTo(0, -base * 1.62);
+        ctx.lineTo(base * 0.2, -base * 1.2);
+        ctx.lineTo(base * 0.55, -base * 1.5);
+        ctx.lineTo(base * 0.55, -base * 1.05);
+        ctx.closePath();
+        ctx.fillStyle = '#F2C14E';
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
+        star(ctx, -base * 1.45, -base * 0.9, 6, '#F2C14E');
+        star(ctx, base * 1.45, -base * 0.9, 6, '#F2C14E');
+      }
+      ctx.shadowBlur = 0;
+
+      // 等级标记（1-4 星 / 究极金色）
+      var dots = Math.min(lv, 5);
+      for (var i = 0; i < dots; i++) {
+        ctx.beginPath();
+        ctx.arc(-(dots - 1) * 5 + i * 10, -base - 16, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = lv >= 5 ? '#F2C14E' : '#FFFFFF';
+        ctx.fill();
+      }
+      if (plant.hp < plant.maxHp) {
+        ctx.fillStyle = '#00000066';
+        ctx.fillRect(-base, base + 8, base * 2, 5);
+        ctx.fillStyle = '#5DCAA5';
+        ctx.fillRect(-base, base + 8, base * 2 * Math.max(0, plant.hp / plant.maxHp), 5);
+      }
+      ctx.restore();
+    },
+
+    // 葡萄射手：葡萄串随等级增加，炮管从细到加特林
+    grape: function (ctx, r, lv, cfg) {
+      // 藤蔓主干 + 两片叶（成族元素）
+      ctx.strokeStyle = '#5C7A2E'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(0, r * 0.95); ctx.lineTo(0, r * 0.1); ctx.stroke();
+      leaf(ctx, -r * 0.55, r * 0.62, r * 0.46, r * 0.2, -0.5, '#4C8A24', '#2F5C12');
+      leaf(ctx, r * 0.55, r * 0.62, r * 0.46, r * 0.2, 0.5, '#4C8A24', '#2F5C12');
+
+      var clusters = Math.min(lv, 4);
+      for (var i = 0; i < clusters; i++) {
+        var a = clusters === 1 ? 0 : (-0.55 + i * (1.1 / (clusters - 1)));
+        var hx = Math.sin(a) * r * 0.58;
+        var hy = -Math.cos(a) * r * 0.42;
+        var hr = r * (lv >= 5 ? 0.44 : 0.38);
+
+        // 葡萄串：主球 + 3 颗小葡萄（一眼看出是葡萄）
+        ctx.beginPath(); ctx.arc(hx, hy, hr, 0, Math.PI * 2);
+        ctx.fillStyle = cfg.color; ctx.fill();
+        ctx.lineWidth = 2.5; ctx.strokeStyle = cfg.dark; ctx.stroke();
+        for (var g = 0; g < 3; g++) {
+          var ga = -Math.PI / 2 + g * (Math.PI * 2 / 3) + 0.5;
+          ctx.beginPath();
+          ctx.arc(hx + Math.cos(ga) * hr * 0.62, hy + Math.sin(ga) * hr * 0.62, hr * 0.34, 0, Math.PI * 2);
+          ctx.fillStyle = cfg.color; ctx.fill();
+          ctx.lineWidth = 1.6; ctx.strokeStyle = cfg.dark; ctx.stroke();
+        }
+        // 高光：让果实有果冻感
+        ctx.beginPath();
+        ctx.arc(hx - hr * 0.3, hy - hr * 0.34, hr * 0.16, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill();
+
+        // 炮管：射手的职能特征
+        ctx.beginPath();
+        ctx.moveTo(hx + hr * 0.3, hy - hr * 0.18);
+        ctx.lineTo(hx + r * 0.86, hy - hr * 0.18);
+        ctx.lineWidth = lv >= 4 ? 9 : 5;
+        ctx.strokeStyle = lv >= 4 ? '#4A4A55' : cfg.dark;
+        ctx.stroke();
+        if (lv >= 4) {
+          ctx.beginPath();
+          ctx.arc(hx + r * 0.86, hy - hr * 0.18, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#8C8C99'; ctx.fill();
+        }
+        eyes(ctx, hr, '#1F2A1B');
+      }
+    },
+
+    // 椰子盾卫：椰壳 + 纤维毛 + 铁箍/冰甲/熔岩
+    coconut: function (ctx, r, lv, cfg) {
+      var body = r * 0.94;
+      ctx.beginPath(); ctx.arc(0, 0, body, 0, Math.PI * 2);
+      ctx.fillStyle = lv >= 4 ? '#7A4A22' : cfg.color; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = cfg.dark; ctx.stroke();
+
+      // 纤维毛：数量随等级增长，强化"椰子"辨识
+      var hair = 6 + lv * 4;
+      ctx.strokeStyle = 'rgba(65,38,16,0.55)'; ctx.lineWidth = 2;
+      for (var i = 0; i < hair; i++) {
+        var a = i / hair * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * body * 0.86, Math.sin(a) * body * 0.86);
+        ctx.lineTo(Math.cos(a) * body * 1.06, Math.sin(a) * body * 1.06);
+        ctx.stroke();
+      }
+
+      // 椰子的三个"眼"
+      ctx.beginPath();
+      ctx.arc(-body * 0.22, -body * 0.45, body * 0.1, 0, Math.PI * 2);
+      ctx.arc(0, -body * 0.52, body * 0.1, 0, Math.PI * 2);
+      ctx.arc(body * 0.22, -body * 0.45, body * 0.1, 0, Math.PI * 2);
+      ctx.fillStyle = '#40260F'; ctx.fill();
+
+      if (lv >= 2) {
+        ctx.fillStyle = lv >= 4 ? '#F2C14E' : '#93A3B4';
+        ctx.fillRect(-body, -body * 0.2, body * 2, body * 0.16);
+        ctx.fillRect(-body, body * 0.34, body * 2, body * 0.16);
+      }
+      if (lv >= 3) {
+        star(ctx, -body * 0.5, -body * 0.62, body * 0.24, '#6FC7E8');
+        star(ctx, body * 0.5, -body * 0.62, body * 0.24, '#6FC7E8');
+      }
+      if (lv >= 4) {
+        // 熔岩裂纹
+        ctx.strokeStyle = '#FF7A3D'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-body * 0.62, body * 0.6); ctx.lineTo(-body * 0.1, body * 0.16); ctx.lineTo(body * 0.5, body * 0.7);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(body * 0.15, -body * 0.05); ctx.lineTo(body * 0.55, body * 0.1);
+        ctx.stroke();
+      }
+      eyes(ctx, body, '#1F2A1B');
+    },
+
+    // 冰霜雪梨：梨形轮廓（下大上小）+ 霜晶 + 冰柱
+    pear: function (ctx, r, lv, cfg) {
+      var pears = Math.min(lv, 3);
+      for (var i = 0; i < pears; i++) {
+        var cx = pears === 1 ? 0 : (-r * 0.55 + i * r * 0.55);
+        var cy = pears === 1 ? 0 : -r * 0.12;
+        var s = pears === 1 ? r * 0.92 : r * 0.62;
+
+        // 梨形：上窄下宽，用贝塞尔拼出
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - s);
+        ctx.bezierCurveTo(cx + s * 0.52, cy - s * 0.6, cx + s * 0.78, cy - s * 0.12, cx + s * 0.82, cy + s * 0.32);
+        ctx.bezierCurveTo(cx + s * 0.9, cy + s * 0.95, cx - s * 0.9, cy + s * 0.95, cx - s * 0.82, cy + s * 0.32);
+        ctx.bezierCurveTo(cx - s * 0.78, cy - s * 0.12, cx - s * 0.52, cy - s * 0.6, cx, cy - s);
+        ctx.closePath();
+        ctx.fillStyle = cfg.color; ctx.fill();
+        ctx.lineWidth = 2.6; ctx.strokeStyle = cfg.dark; ctx.stroke();
+
+        // 果柄 + 叶
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - s);
+        ctx.lineTo(cx + s * 0.1, cy - s * 1.22);
+        ctx.lineWidth = 3; ctx.strokeStyle = '#6E5A2A'; ctx.stroke();
+        if (pears === 1 || i === 0) {
+          leaf(ctx, cx + s * 0.34, cy - s * 1.16, s * 0.34, s * 0.15, 0.5, '#4C8A24', '#2F5C12');
+        }
+
+        // 霜面
+        if (lv >= 3) {
+          ctx.fillStyle = 'rgba(255,255,255,0.55)';
+          ctx.beginPath();
+          ctx.ellipse(cx - s * 0.22, cy + s * 0.34, s * 0.4, s * 0.22, -0.3, 0, Math.PI * 2);
+          ctx.fill();
+          star(ctx, cx + s * 0.42, cy + s * 0.2, s * 0.2, '#FFFFFF');
+        }
+        eyes(ctx, s * 0.7, '#1F2A1B');
+      }
+      if (lv >= 4) {
+        // 冰柱：向下挂，强化"冰霜"
+        ctx.fillStyle = 'rgba(150,230,255,0.85)';
+        for (var k = 0; k < 5; k++) {
+          var ix = -r * 0.7 + k * r * 0.35;
+          ctx.beginPath();
+          ctx.moveTo(ix - 5, r * 0.7);
+          ctx.lineTo(ix + 5, r * 0.7);
+          ctx.lineTo(ix, r * 1.12);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+    },
+
+    // 火龙果炮：椭圆果身 + 绿色鳞片 + 引信火焰
+    dragon: function (ctx, r, lv, cfg) {
+      var fruits = Math.min(lv, 3);
+      for (var i = 0; i < fruits; i++) {
+        var cx = fruits === 1 ? 0 : (-r * 0.55 + i * r * 0.55);
+        var cy = fruits === 1 ? r * 0.05 : r * 0.1;
+        var s = fruits === 1 ? r * 0.9 : r * 0.6;
+
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, s * 0.78, s * 0.92, 0, 0, Math.PI * 2);
+        ctx.fillStyle = cfg.color; ctx.fill();
+        ctx.lineWidth = 2.6; ctx.strokeStyle = cfg.dark; ctx.stroke();
+
+        // 鳞片：火龙果的招牌特征，数量随等级增加
+        var fins = 4 + lv;
+        for (var f = 0; f < fins; f++) {
+          var fa = -Math.PI * 0.9 + f * (Math.PI * 1.8 / (fins - 1));
+          var fx = cx + Math.cos(fa) * s * 0.76;
+          var fy = cy + Math.sin(fa) * s * 0.9;
+          ctx.beginPath();
+          ctx.moveTo(fx - s * 0.16, fy);
+          ctx.lineTo(fx + Math.cos(fa) * s * 0.34, fy + Math.sin(fa) * s * 0.34);
+          ctx.lineTo(fx + s * 0.16, fy);
+          ctx.closePath();
+          ctx.fillStyle = '#7FB93E'; ctx.fill();
+        }
+        // 果籽
+        ctx.fillStyle = '#2C2C2A';
+        for (var d = 0; d < 4; d++) {
+          ctx.beginPath();
+          ctx.arc(cx - s * 0.3 + d * s * 0.2, cy + s * 0.1 + (d % 2) * s * 0.2, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        eyes(ctx, s * 0.7, '#1F2A1B');
+      }
+      // 引信火焰：等级越高火苗越多
+      var flameH = 1.05 + lv * 0.08;
+      var flames = Math.min(lv, 3);
+      for (var k = 0; k < flames; k++) {
+        var off = (k - (flames - 1) / 2) * r * 0.22;
+        ctx.beginPath();
+        ctx.moveTo(off, -r * flameH);
+        ctx.quadraticCurveTo(off + r * 0.22, -r * 0.72, off, -r * 0.5);
+        ctx.quadraticCurveTo(off - r * 0.22, -r * 0.72, off, -r * flameH);
+        ctx.fillStyle = lv >= 4 ? '#F2C14E' : '#EF9F27';
+        ctx.fill();
+      }
+    },
+
+    // 大嘴榴莲：满身尖刺 + 血盆大口（牙齿随等级增加）
+    durian: function (ctx, r, lv, cfg) {
+      var body = r * 0.72;
+      spikes(ctx, 0, 0, body, 8 + lv * 3, r * 0.24, cfg.dark);
+      ctx.beginPath(); ctx.arc(0, 0, body, 0, Math.PI * 2);
+      ctx.fillStyle = cfg.color; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = cfg.dark; ctx.stroke();
+
+      // 果壳纹理
+      ctx.strokeStyle = 'rgba(110,90,18,0.5)'; ctx.lineWidth = 1.6;
+      for (var i = 0; i < 3 + lv; i++) {
+        var a = i / (3 + lv) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * body * 0.4, Math.sin(a) * body * 0.4, body * 0.22, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 大嘴
+      var w = body * 0.92;
+      ctx.beginPath();
+      ctx.moveTo(-w, body * 0.05);
+      ctx.quadraticCurveTo(0, -body * 0.5, w, body * 0.05);
+      ctx.quadraticCurveTo(0, body * 0.95, -w, body * 0.05);
+      ctx.closePath();
+      ctx.fillStyle = '#5A2A2A'; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = cfg.dark; ctx.stroke();
+
+      // 牙齿
+      var teeth = Math.min(lv + 1, 5);
+      ctx.fillStyle = '#FFFFFF';
+      for (var t = 0; t < teeth; t++) {
+        var tx = -w * 0.62 + t * (w * 1.24 / Math.max(1, teeth - 1));
+        ctx.beginPath();
+        ctx.moveTo(tx - 4, body * 0.02);
+        ctx.lineTo(tx + 4, body * 0.02);
+        ctx.lineTo(tx, body * 0.3);
+        ctx.closePath(); ctx.fill();
+      }
+      eyes(ctx, body, '#1F2A1B');
+      if (lv >= 4) star(ctx, body * 0.86, -body * 0.66, body * 0.2, '#F2C14E');
+    },
+
+    // 荔枝电网：荔枝串 + 疙瘩纹 + 电弧
+    lychee: function (ctx, r, lv, cfg) {
+      var balls = Math.min(lv + 1, 5);
+      for (var i = 0; i < balls; i++) {
+        var a = i / balls * Math.PI * 2;
+        var bx = Math.cos(a) * r * 0.42;
+        var by = Math.sin(a) * r * 0.42;
+        var br = r * (i === 0 ? 0.5 : 0.34);
+        ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fillStyle = cfg.color; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = cfg.dark; ctx.stroke();
+        // 荔枝疙瘩
+        var bumps = 4 + lv;
+        for (var b = 0; b < bumps; b++) {
+          var ba = b / bumps * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(bx + Math.cos(ba) * br * 0.6, by + Math.sin(ba) * br * 0.6, br * 0.13, 0, Math.PI * 2);
+          ctx.fillStyle = cfg.dark; ctx.fill();
+        }
+      }
+      // 电弧：等级越高越多
+      var arcs = Math.min(lv + 1, 5);
+      ctx.strokeStyle = '#F2C14E'; ctx.lineWidth = 2.6;
+      for (var j = 0; j < arcs; j++) {
+        var aa = j / arcs * Math.PI * 2 + 0.3;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(aa) * r * 0.55, Math.sin(aa) * r * 0.55);
+        ctx.lineTo(Math.cos(aa + 0.18) * r * 0.92, Math.sin(aa + 0.18) * r * 0.92);
+        ctx.lineTo(Math.cos(aa + 0.1) * r * 1.16, Math.sin(aa + 0.1) * r * 1.16);
+        ctx.stroke();
+      }
+      eyes(ctx, r * 0.42, '#1F2A1B');
+    },
+
+    // 杨桃飞镖：五角星果身 + 棱线 + 果籽，升级后变成双星飞镖
+    starfruit: function (ctx, r, lv, cfg) {
+      var layers = lv >= 3 ? 2 : 1;
+      for (var L = 0; L < layers; L++) {
+        var rot = L === 0 ? 0 : Math.PI / 5;
+        var rr = L === 0 ? r * 0.92 : r * 0.7;
+        ctx.save();
+        ctx.rotate(rot);
+        ctx.beginPath();
+        for (var i = 0; i < 10; i++) {
+          var a = -Math.PI / 2 + i * Math.PI / 5;
+          var rad = i % 2 === 0 ? rr : rr * 0.46;
+          var px = Math.cos(a) * rad, py = Math.sin(a) * rad;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = L === 0 ? cfg.color : '#F7E98A';
+        ctx.fill();
+        ctx.lineWidth = 2.4; ctx.strokeStyle = cfg.dark; ctx.stroke();
+
+        // 棱线：杨桃的纵向棱
+        ctx.strokeStyle = 'rgba(138,122,18,0.55)'; ctx.lineWidth = 1.6;
+        for (var k = 0; k < 5; k++) {
+          var ka = -Math.PI / 2 + k * Math.PI * 2 / 5;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(ka) * rr * 0.92, Math.sin(ka) * rr * 0.92);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      // 果籽：数量随等级
+      ctx.fillStyle = '#6B5A0E';
+      for (var s = 0; s < lv; s++) {
+        var sa = -Math.PI / 2 + s * Math.PI * 2 / 5;
+        ctx.beginPath();
+        ctx.arc(Math.cos(sa) * r * 0.34, Math.sin(sa) * r * 0.34, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      eyes(ctx, r * 0.5, '#1F2A1B');
+      // 飞行拖尾：强调"飞镖/对空"
+      if (lv >= 2) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2;
+        for (var m = 0; m < lv; m++) {
+          ctx.beginPath();
+          ctx.moveTo(-r * (1.1 + m * 0.14), -r * 0.12 + m * 4);
+          ctx.lineTo(-r * (0.7 + m * 0.1), -r * 0.12 + m * 4);
+          ctx.stroke();
+        }
+      }
+    }
+  };
+
+  GL.ArtRenderer = ArtRenderer;
+})(typeof window !== 'undefined' ? window : (typeof GameGlobal !== 'undefined' ? GameGlobal : this));
+
+</script>
+<!-- /INLINE:SCRIPTS -->
+<script>
+(function () {
+  var GL = window.GL;
+  var board = document.getElementById('board');
+  var LEVEL_LABEL = ['Lv1 基础', 'Lv2', 'Lv3', 'Lv4', '究极'];
+
+  GL.Config.plantList.forEach(function (pid) {
+    var cfg = GL.Config.PLANTS[pid];
+    var row = document.createElement('div');
+    row.className = 'row';
+
+    var name = document.createElement('div');
+    name.className = 'pname';
+    name.innerHTML = cfg.name + '<span class="role' + (cfg.tag === '对空' ? ' air' : '') + '">' + cfg.tag + '</span>';
+    row.appendChild(name);
+
+    for (var lv = 1; lv <= 5; lv++) {
+      var cell = document.createElement('div');
+      cell.className = 'cell';
+      var cv = document.createElement('canvas');
+      cv.width = 340;
+      cv.height = 340;
+      cell.appendChild(cv);
+
+      var ctx = cv.getContext('2d');
+      ctx.clearRect(0, 0, 340, 340);
+      ctx.save();
+      ctx.translate(170, 190);
+      var scale = 2.15 - (lv - 1) * 0.09; // 高等级体型更大，但保持在画布内
+      ctx.scale(scale, scale);
+
+      var fake = {
+        type: pid,
+        level: lv,
+        size: 1 + GL.Config.EVOLUTION.sizeAdd[lv - 1],
+        x: 0,
+        y: 0,
+        flash: 0,
+        hp: 1,
+        maxHp: 1,
+        cfg: cfg
+      };
+      try {
+        GL.ArtRenderer.drawPlant(ctx, fake);
+      } catch (e) {
+        ctx.fillStyle = '#E24B4A';
+        ctx.fillRect(-40, -40, 80, 80);
+      }
+      ctx.restore();
+
+      var lb = document.createElement('div');
+      lb.className = 'lb';
+      var nm = GL.Config.EVOLUTION.names[pid][lv - 1];
+      lb.innerHTML = (lv === 5 ? '<b>' + nm + '</b>' : nm);
+      cell.appendChild(lb);
+      row.appendChild(cell);
+    }
+    board.appendChild(row);
+  });
+
+  var silo = document.getElementById('silo');
+  silo.addEventListener('change', function () {
+    document.body.classList.toggle('silo', silo.checked);
+  });
+})();
+</script>
+</body>
+</html>
