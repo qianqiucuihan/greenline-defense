@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>绿野防线 · 灰盒原型</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #1b2430; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  #stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #game { display: block; background: #7ec850; touch-action: none; border-radius: 10px; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+  #tip { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.45); font-size: 12px; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="game" width="750" height="1334"></canvas></div>
+<div id="tip">绿野防线 v0.1 灰盒原型 · 浏览器预览</div>
+
+<script src="src/core/Global.js"></script>
+<script src="src/platform/PlatformAdapter.js"></script>
+<script src="src/core/EventBus.js"></script>
+<script src="src/core/ObjectPool.js"></script>
+<script src="src/core/SaveManager.js"></script>
+<script src="src/core/AudioManager.js"></script>
+<script src="src/config/Config.js"></script>
+<script src="src/game/PathController.js"></script>
+<script src="src/game/ArtRenderer.js"></script>
+<script src="src/game/Entities.js"></script>
+<script src="src/game/EvolutionSystem.js"></script>
+<script src="src/game/WaveManager.js"></script>
+<script src="src/game/InfiniteMode.js"></script>
+<script src="src/game/MetaSystems.js"></script>
+<script src="src/game/BattleScene.js"></script>
+<script src="src/ui/UI.js"></script>
+<script src="src/main.js"></script>
+<script>window.GL.Main.start();</script>
+</body>
+</html>
