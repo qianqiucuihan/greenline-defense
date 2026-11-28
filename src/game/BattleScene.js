@@ -66,7 +66,15 @@
     // 同屏敌人上限保护（文档 2.9 长稳指标）：超限时推迟生成，避免中低端机卡顿
     if (this.enemies.length >= GL.Config.INFINITE.maxAlive) return;
     mods = mods || {};
-    var e = new GL.Enemy(type, mods);
+    // 设计兜底：当前存档打不到的敌人（如还没有对空植物时的飞行敌人）降级为地面僵尸
+    var safeType = GL.LevelDesign ? GL.LevelDesign.sanitizeSpawn(type) : type;
+    if (safeType !== type) {
+      if (!this._airFallbackHint) {
+        this._airFallbackHint = true;
+        this.toast(GL.Config.ENEMIES[type].flying ? '暂无对空植物，飞行敌人改为地面进攻' : '暂无破隐植物，隐身敌人现身进攻', '#FAC775');
+      }
+    }
+    var e = new GL.Enemy(safeType, mods);
     if (this.isInfinite) e.damageBonus = this.waves.damageBonus;
     this.enemies.push(e);
   };
@@ -238,6 +246,18 @@
   BattleScene.prototype.onWaveStart = function (wave) {
     this.toast('第 ' + wave.id + ' 波来袭！', '#FFFFFF');
     GL.Audio.play('wave');
+    // 空中波引导：有对空植物但场上没种时，给儿童玩家一条明确提示
+    var hasFlying = (wave.groups || []).some(function (g) {
+      var ec = GL.Config.ENEMIES[g.enemy];
+      return ec && ec.flying;
+    });
+    if (hasFlying && GL.SaveManager.isPlantUnlocked('dandelion')) {
+      var planted = false;
+      for (var i = 0; i < this.plants.length; i++) {
+        if (this.plants[i].cfg.airOnly && !this.plants[i].dead) planted = true;
+      }
+      if (!planted) this.toast('飞行敌人出现！种下' + GL.Config.PLANTS.dandelion.name + '（对空）', '#F2C14E');
+    }
   };
 
   BattleScene.prototype.onAllWavesCleared = function () {
