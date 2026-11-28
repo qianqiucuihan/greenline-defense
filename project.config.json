@@ -1,5 +1,5 @@
 {
-    "description": "绿野防线 · 微信小游戏灰盒原型",
+    "description": "绿野防线 · 手绘卡通塔防小游戏（微信小游戏）",
     "packOptions": {
         "ignore": [
             {
@@ -12,6 +12,26 @@
             },
             {
                 "value": "tools",
+                "type": "folder"
+            },
+            {
+                "value": "assets/plants-src",
+                "type": "folder"
+            },
+            {
+                "value": "assets/enemies-src",
+                "type": "folder"
+            },
+            {
+                "value": "assets/art-seed",
+                "type": "folder"
+            },
+            {
+                "value": "README.md",
+                "type": "file"
+            },
+            {
+                "value": "tools/_tmp",
                 "type": "folder"
             }
         ],
