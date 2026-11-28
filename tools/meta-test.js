@@ -108,7 +108,7 @@ s.activateSkill('tide');
 assert(s.energy > energyBefore, '绿能潮汐应增加绿能');
 const blocksBefore = s.path.slots.filter(x => x.type === 'block' && x.plant && !x.plant.dead).length;
 s.activateSkill('reinforce');
-assert(s.path.slots.filter(x => x.type === 'block' && x.plant && !x.plant.dead).length === blocksBefore + 1, '援军召唤应放置临时椰子盾卫');
+assert(s.path.slots.filter(x => x.type === 'block' && x.plant && !x.plant.dead).length === blocksBefore + 1, '援军召唤应放置临时土豆卫士');
 
 // 6. 英雄自动攻击
 const hs = new GL.BattleScene('1-1', false);
