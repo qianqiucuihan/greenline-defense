@@ -1,4 +1,5 @@
-// 波次调度：按 delay 与组间隔生成敌人
+// 波次调度：统一时间轴，波次重叠生成（v0.7 修复"节奏太慢"）
+// 旧实现在上一波生成期间暂停下一波计时，导致一波打完要等很久；改为绝对时间排程。
 (function (root) {
   'use strict';
   var GL = root.GL;
@@ -6,70 +7,73 @@
   function WaveManager(scene, waves) {
     this.scene = scene;
     this.waves = waves || [];
-    this.index = 0;
-    this.queue = [];
-    this.queueTime = 0;
-    this.timer = 0;
+    this.events = [];       // 全局生成事件，按绝对时间排序
+    this.eventIndex = 0;
+    this.time = 0;          // 战斗已进行时间
+    this.current = 0;       // 当前波次（1-based）
+    this.startedWaves = {}; // 已播报的波次
     this.active = false;
     this.finished = false;
+    this._buildSchedule();
   }
 
-  WaveManager.prototype.start = function () {
-    this.active = true;
-    this.timer = this.waves.length ? this.waves[0].delay : 0;
+  // 把每波展开成绝对时间events：第 n 波起始 = 前 n-1 波 delay 累加
+  WaveManager.prototype._buildSchedule = function () {
+    var ev = [];
+    var cursor = 0;
+    this.waveStarts = [];
+    for (var wi = 0; wi < this.waves.length; wi++) {
+      var w = this.waves[wi];
+      cursor += (wi === 0 ? (w.delay || 0) : (this.waves[wi].gap !== undefined ? this.waves[wi].gap : 4.5));
+      this.waveStarts.push(cursor);
+      (w.groups || []).forEach(function (g) {
+        for (var i = 0; i < g.count; i++) {
+          ev.push({
+            t: cursor + i * (g.interval || 1),
+            type: g.enemy,
+            mods: g.mods || null,
+            wave: w.id
+          });
+        }
+      });
+    }
+    ev.sort(function (a, b) { return a.t - b.t; });
+    this.events = ev;
+    this.totalDuration = cursor;
   };
 
-  WaveManager.prototype.loadWave = function (wave) {
-    var q = [];
-    (wave.groups || []).forEach(function (g) {
-      for (var i = 0; i < g.count; i++) {
-        q.push({ type: g.enemy, t: i * (g.interval || 1), mods: g.mods || null });
-      }
-    });
-    q.sort(function (a, b) { return a.t - b.t; });
-    this.queue = q;
-    this.queueTime = 0;
-    this.scene.onWaveStart(wave);
-  };
+  WaveManager.prototype.start = function () { this.active = true; };
 
   WaveManager.prototype.update = function (dt) {
     if (!this.active || this.finished) return;
+    this.time += dt;
 
-    if (this.queue.length) {
-      this.queueTime += dt;
-      while (this.queue.length && this.queue[0].t <= this.queueTime) {
-        var item = this.queue.shift();
-        var mods = this.enemyModifiers();
-        if (item.mods) {
-          for (var k in item.mods) mods[k] = item.mods[k];
-        }
-        this.scene.spawnEnemy(item.type, mods);
-      }
-      return;
+    // 到点的生成事件全部触发（波次之间自然重叠）
+    while (this.eventIndex < this.events.length && this.events[this.eventIndex].t <= this.time) {
+      var e = this.events[this.eventIndex++];
+      var mods = this.enemyModifiers();
+      if (e.mods) for (var k in e.mods) mods[k] = e.mods[k];
+      this.scene.spawnEnemy(e.type, mods);
     }
 
-    if (this.index < this.waves.length) {
-      var wave = this.waves[this.index++];
-      this.timer -= dt;
-      if (this.timer <= 0) {
-        this.loadWave(wave);
-        this.timer = this.index < this.waves.length ? this.waves[this.index].delay : 0;
+    // 波次播报：按当前时间落在哪一波
+    for (var i = 0; i < this.waveStarts.length; i++) {
+      if (this.time >= this.waveStarts[i] && !this.startedWaves[i]) {
+        this.startedWaves[i] = true;
+        this.current = i + 1;
+        this.scene.onWaveStart(this.waves[i]);
       }
-      return;
     }
 
-    if (this.scene.enemies.length === 0) {
+    // 全部事件生成完 且 场上清空 → 通关
+    if (this.eventIndex >= this.events.length && this.scene.enemies.length === 0) {
       this.finished = true;
       this.scene.onAllWavesCleared();
     }
   };
 
   WaveManager.prototype.enemyModifiers = function () { return {}; };
-
-  WaveManager.prototype.currentWave = function () {
-    return Math.max(0, this.index);
-  };
-
+  WaveManager.prototype.currentWave = function () { return this.current; };
   WaveManager.prototype.totalWaves = function () { return this.waves.length; };
 
   GL.WaveManager = WaveManager;
