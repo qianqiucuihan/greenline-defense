@@ -59,9 +59,18 @@ const assert = (c, m) => { if (!c) throw new Error('断言失败: ' + m); };
   assert(g1.length === 0, '第 1 关通关无新解锁（开局已有）');
   const g2 = GL.SaveManager.unlockPlantsForLevel(2);
   assert(g2.length === 1 && GL.SaveManager.isPlantUnlocked('frostmush'), '通关 1-2 应解锁霜绒菇');
+  // v0.8：对空植物必须在飞行敌人出现前到手，因此排在 1-3
   const g3 = GL.SaveManager.unlockPlantsForLevel(3);
-  assert(g3.indexOf('焰樱桃') >= 0, '通关 1-3 应解锁焰樱桃');
-  // 建造菜单拦截未解锁植物
+  assert(g3.length === 1 && GL.SaveManager.isPlantUnlocked('dandelion'), '通关 1-3 应解锁对空植物（飞羽蒲公英）');
+  const g4 = GL.SaveManager.unlockPlantsForLevel(4);
+  assert(g4.length === 1 && GL.SaveManager.isPlantUnlocked('flamecherry'), '通关 1-4 应解锁范围植物（焰樱桃）');
+  const g5 = GL.SaveManager.unlockPlantsForLevel(5);
+  assert(g5.length === 1 && GL.SaveManager.isPlantUnlocked('chomper'), '通关 1-5 应解锁近战植物（咬咬花）');
+  const g6 = GL.SaveManager.unlockPlantsForLevel(6);
+  assert(g6.length === 1 && GL.SaveManager.isPlantUnlocked('vine'), '通关 1-6 应解锁连锁植物（电藤蔓）');
+  assert(GL.SaveManager.data.unlockedPlants.length === GL.Config.plantList.length, '通关 1-6 后应解锁全部 7 种植物');
+  // 建造菜单拦截未解锁植物（用新存档，只有开局 2 种）
+  GL.SaveManager.reset();
   const s = new GL.BattleScene('1-1', false);
   const slot = s.path.slots.find(x => x.type === 'tower');
   s.buildPlant(slot, 'vine');
