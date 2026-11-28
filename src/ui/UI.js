@@ -306,9 +306,10 @@
     settingsButtons: function () {
       return [
         { id: 'back', x: 20, y: 20, w: 110, h: 80, label: '返回' },
-        { id: 'bgm', x: 175, y: 350, w: 400, h: 90, label: '' },
-        { id: 'sfx', x: 175, y: 470, w: 400, h: 90, label: '' },
-        { id: 'heroMode', x: 175, y: 590, w: 400, h: 90, label: '' }
+        { id: 'bgm', x: 175, y: 330, w: 400, h: 90, label: '' },
+        { id: 'sfx', x: 175, y: 440, w: 400, h: 90, label: '' },
+        { id: 'heroMode', x: 175, y: 550, w: 400, h: 90, label: '' },
+        { id: 'core', x: 175, y: 660, w: 400, h: 90, label: '' }
       ];
     },
 
@@ -326,13 +327,105 @@
         var label, value;
         if (b.id === 'bgm') { label = '背景音乐'; value = s.bgm ? '开' : '关'; }
         else if (b.id === 'sfx') { label = '音效'; value = s.sfx ? '开' : '关'; }
+        else if (b.id === 'core') { label = '核心形象'; value = GL.SaveManager.getCoreName(); }
         else { label = '队长操作'; value = s.heroMode === 'manual' ? '半手动' : '全自动'; }
         U.fillRound(ctx, b.x, b.y, b.w, b.h, 14, '#FFFFFF');
         U.text(ctx, label, b.x + 30, b.y + b.h / 2, 23, '#2C2C2A', 'left', '500');
-        U.fillRound(ctx, b.x + 250, b.y + 18, 130, b.h - 36, 10, '#3B6D11');
-        U.text(ctx, value, b.x + 315, b.y + b.h / 2, 20, '#FFFFFF', 'center', '500');
+        U.fillRound(ctx, b.x + 220, b.y + 20, 160, b.h - 40, 10, b.id === 'core' ? '#F2C14E' : '#3B6D11');
+        U.text(ctx, value, b.x + 300, b.y + b.h / 2, 19, b.id === 'core' ? '#412402' : '#FFFFFF', 'center', '500');
+        if (b.id === 'core') U.text(ctx, '›', b.x + b.w - 26, b.y + b.h / 2, 26, '#8C8C8C', 'center');
       });
-      U.text(ctx, '默认全自动，小朋友不用操作队长', 375, 740, 18, '#5F5E5A', 'center');
+      U.text(ctx, '默认全自动，小朋友不用操作队长', 375, 810, 18, '#5F5E5A', 'center');
+      U.text(ctx, '核心是你要守护的目标，可换成自己的照片', 375, 850, 17, '#8C8C8C', 'center');
+    },
+
+    // ---------- 我的核心（命名 + 自定义照片）----------
+    coreButtons: function () {
+      var arr = [
+        { id: 'back', x: 20, y: 20, w: 110, h: 80, label: '返回' },
+        { id: 'upload', x: 70, y: 690, w: 290, h: 88, label: '上传照片' },
+        { id: 'rename', x: 390, y: 690, w: 290, h: 88, label: '自定义名字' },
+        { id: 'clear', x: 70, y: 792, w: 290, h: 70, label: '恢复默认形象' }
+      ];
+      var names = (GL.Config.CORE && GL.Config.CORE.names) || [];
+      for (var i = 0; i < names.length; i++) {
+        arr.push({ id: 'preset', name: names[i], x: 60 + (i % 3) * 220, y: 468 + Math.floor(i / 3) * 92, w: 200, h: 76 });
+      }
+      return arr;
+    },
+
+    drawCore: function (ctx) {
+      ctx.fillStyle = '#EAF3DE';
+      ctx.fillRect(0, 0, 750, 1334);
+      U.text(ctx, '我的核心', 375, 92, 34, '#27500A', 'center', '500');
+      U.text(ctx, '把想守护的东西放在核心上', 375, 140, 19, '#3B6D11', 'center');
+
+      var cx = 375, cy = 288, r = 100;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 10, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      var img = GL.CoreAvatar ? GL.CoreAvatar.get() : null;
+      if (img) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
+        ctx.restore();
+      } else {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#4FC3F7';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.62, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.32)';
+        ctx.fill();
+        U.text(ctx, '核心', cx, cy, 30, '#FFFFFF', 'center', '500');
+      }
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#F2C14E';
+      ctx.stroke();
+
+      var name = GL.SaveManager.getCoreName();
+      U.text(ctx, '名字：' + name, 375, 418, 24, '#27500A', 'center', '500');
+      U.text(ctx, '选一个名字，或点「自定义名字」自己起', 375, 448, 15, '#5F5E5A', 'center');
+      this.coreButtons().forEach(function (b) {
+        if (b.id === 'back') {
+          U.fillRound(ctx, b.x, b.y, b.w, b.h, 12, '#5F5E5A');
+          U.text(ctx, '返回', b.x + b.w / 2, b.y + b.h / 2, 20, '#FFFFFF', 'center', '500');
+        } else if (b.id === 'preset') {
+          var on = b.name === name;
+          U.fillRound(ctx, b.x, b.y, b.w, b.h, 14, on ? '#3B6D11' : '#FFFFFF');
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = on ? '#27500A' : '#97C459';
+          U.roundRect(ctx, b.x, b.y, b.w, b.h, 14);
+          ctx.stroke();
+          U.text(ctx, b.name, b.x + b.w / 2, b.y + b.h / 2, 20, on ? '#FFFFFF' : '#27500A', 'center', '500');
+        } else if (b.id === 'upload') {
+          U.fillRound(ctx, b.x, b.y, b.w, b.h, 16, '#534AB7');
+          U.text(ctx, '上传照片', b.x + b.w / 2, b.y + b.h / 2 - 10, 24, '#FFFFFF', 'center', '500');
+          U.text(ctx, '从相册选一张', b.x + b.w / 2, b.y + b.h / 2 + 22, 15, 'rgba(255,255,255,0.75)', 'center');
+        } else if (b.id === 'rename') {
+          U.fillRound(ctx, b.x, b.y, b.w, b.h, 16, '#0F6E56');
+          U.text(ctx, '自定义名字', b.x + b.w / 2, b.y + b.h / 2 - 10, 24, '#FFFFFF', 'center', '500');
+          U.text(ctx, '最多 ' + ((GL.Config.CORE && GL.Config.CORE.maxNameLen) || 6) + ' 个字', b.x + b.w / 2, b.y + b.h / 2 + 22, 15, 'rgba(255,255,255,0.75)', 'center');
+        } else if (b.id === 'clear') {
+          var hasPhoto = !!(GL.SaveManager.getCorePhoto && GL.SaveManager.getCorePhoto());
+          U.fillRound(ctx, b.x, b.y, b.w, b.h, 14, hasPhoto ? '#993C1D' : '#D3D1C7');
+          U.text(ctx, '恢复默认形象', b.x + b.w / 2, b.y + b.h / 2, 20, hasPhoto ? '#FFFFFF' : '#8C8C8C', 'center', '500');
+        }
+      });
+
+      U.text(ctx, '照片只保存在本机，不会上传服务器', 375, 902, 18, '#0F6E56', 'center', '500');
+      U.text(ctx, '随时可以更换或恢复默认', 375, 934, 16, '#5F5E5A', 'center');
+      if (GL.UI.coreHint) {
+        U.fillRound(ctx, 125, 980, 500, 56, 14, 'rgba(0,0,0,0.62)');
+        U.text(ctx, GL.UI.coreHint, 375, 1008, 18, '#FAC775', 'center');
+      }
     },
 
     drawBattleHUD: function (ctx, scene) {
@@ -402,6 +495,12 @@
         } else {
           U.text(ctx, cfg.name, b.x + 78, b.y + 35, 22, '#FFFFFF', 'left', '500');
           U.text(ctx, cfg.cost + ' 绿能', b.x + 78, b.y + 68, 18, '#FAC775');
+          // 能力标签：让玩家一眼看出这株植物干什么用（尤其"对空"）
+          if (cfg.tag) {
+            var tw = cfg.tag.length * 15 + 16;
+            U.fillRound(ctx, b.x + b.w - tw - 14, b.y + 18, tw, 26, 13, cfg.tag === '对空' ? 'rgba(242,193,78,0.92)' : 'rgba(255,255,255,0.22)');
+            U.text(ctx, cfg.tag, b.x + b.w - tw / 2 - 14, b.y + 31, 14, cfg.tag === '对空' ? '#412402' : '#FFFFFF', 'center', '500');
+          }
         }
       });
     },
