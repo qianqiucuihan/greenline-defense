@@ -8,8 +8,9 @@
     return {
       version: 2,
       stars: {},
-      unlockedPlants: ['beanflower', 'hardnut', 'frostmush'],
-      unlockedEvolution: { beanflower: 1, hardnut: 1, frostmush: 1 },
+      // v0.7：第 1 关只给 2 种植物，每通关一关解锁一种
+      unlockedPlants: ['beanflower', 'hardnut'],
+      unlockedEvolution: { beanflower: 1, hardnut: 1 },
       settings: { heroMode: 'auto', bgm: true, sfx: true },
       daily: { lastClaimDate: '', streak: 0, lastWinDate: '' },
       infinite: { bestWave: 0, todayWave: 0, lastDate: '' },
@@ -56,6 +57,24 @@
 
     isInfiniteUnlocked: function () {
       return this.getStars() >= 15 || !!this.data.stars['1-12'];
+    },
+
+    isPlantUnlocked: function (id) {
+      return this.data.unlockedPlants.indexOf(id) >= 0;
+    },
+
+    // 通关关卡 n 后解锁对应植物，返回本次新解锁的植物名（供结算页提示）
+    unlockPlantsForLevel: function (n) {
+      var gained = [];
+      for (var pid in GL.Config.PLANT_UNLOCK) {
+        if (GL.Config.PLANT_UNLOCK[pid] !== n) continue;
+        if (this.isPlantUnlocked(pid)) continue;
+        this.data.unlockedPlants.push(pid);
+        if (!this.data.unlockedEvolution[pid]) this.data.unlockedEvolution[pid] = 1;
+        gained.push(GL.Config.PLANTS[pid].name);
+      }
+      if (gained.length) this.save();
+      return gained;
     },
 
     reset: function () {
