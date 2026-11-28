@@ -4,14 +4,15 @@
   var GL = root.GL;
 
   // tag 用于建造菜单的能力标签，帮助玩家（尤其儿童）快速理解职能
+  // v0.9：改名为「水果特攻队」——家庭常见水果 + 职能，名字即功能
   var PLANTS = {
-    beanflower:  { id: 'beanflower',  name: '豆弹花',     tag: '单体', role: 'ranged',  cost: 100, cd: 3,  hp: 120, damage: 10, interval: 0.8, range: 260, color: '#57B85C', dark: '#2F7D36' },
-    hardnut:     { id: 'hardnut',     name: '硬壳果',     tag: '阻挡', role: 'block',   cost: 50,  cd: 8,  hp: 500, damage: 0,  interval: 0,   range: 0,   color: '#D9A05B', dark: '#8A5A26' },
-    frostmush:   { id: 'frostmush',   name: '霜绒菇',     tag: '减速', role: 'slow',    cost: 150, cd: 10, hp: 130, damage: 8,  interval: 1.2, range: 180, color: '#6FC7E8', dark: '#2E7F9E', slow: 0.4, slowTime: 2 },
-    flamecherry: { id: 'flamecherry', name: '焰樱桃',     tag: '范围', role: 'aoe',     cost: 150, cd: 18, hp: 80,  damage: 180, interval: 0,   range: 120, color: '#E8603C', dark: '#9B2F18', oneShot: true },
-    chomper:     { id: 'chomper',     name: '咬咬花',     tag: '啃咬', role: 'melee',   cost: 150, cd: 10, hp: 180, damage: 130, interval: 4.0, range: 95,  color: '#C95FA8', dark: '#7D3166' },
-    vine:        { id: 'vine',        name: '电藤蔓',     tag: '连锁', role: 'chain',   cost: 200, cd: 14, hp: 140, damage: 24, interval: 1.1, range: 230, color: '#F2C14E', dark: '#9B7615', chain: 3 },
-    dandelion:   { id: 'dandelion',   name: '飞羽蒲公英', tag: '对空', role: 'air',     cost: 150, cd: 12, hp: 120, damage: 35, interval: 1.0, range: 300, color: '#E6E9F0', dark: '#8A93A8', airOnly: true }
+    beanflower:  { id: 'beanflower',  name: '葡萄射手',   tag: '单体', role: 'ranged',  cost: 100, cd: 3,  hp: 120, damage: 10, interval: 0.8, range: 260, color: '#8E5BB8', dark: '#4E2C71' },
+    hardnut:     { id: 'hardnut',     name: '椰子盾卫',   tag: '阻挡', role: 'block',   cost: 50,  cd: 8,  hp: 500, damage: 0,  interval: 0,   range: 0,   color: '#A9764A', dark: '#5E3C1C' },
+    frostmush:   { id: 'frostmush',   name: '冰霜雪梨',   tag: '减速', role: 'slow',    cost: 150, cd: 10, hp: 130, damage: 8,  interval: 1.2, range: 180, color: '#86CFE0', dark: '#2E7A93', slow: 0.4, slowTime: 2 },
+    flamecherry: { id: 'flamecherry', name: '火龙果炮',   tag: '范围', role: 'aoe',     cost: 150, cd: 18, hp: 80,  damage: 180, interval: 0,   range: 120, color: '#E85A8A', dark: '#9B1E4A', oneShot: true },
+    chomper:     { id: 'chomper',     name: '大嘴榴莲',   tag: '啃咬', role: 'melee',   cost: 150, cd: 10, hp: 180, damage: 130, interval: 4.0, range: 95,  color: '#C9A227', dark: '#6E5A12' },
+    vine:        { id: 'vine',        name: '荔枝电网',   tag: '连锁', role: 'chain',   cost: 200, cd: 14, hp: 140, damage: 24, interval: 1.1, range: 230, color: '#C23B33', dark: '#701C16', chain: 3 },
+    dandelion:   { id: 'dandelion',   name: '杨桃飞镖',   tag: '对空', role: 'air',     cost: 150, cd: 12, hp: 120, damage: 35, interval: 1.0, range: 300, color: '#E8D44D', dark: '#8A7A12', airOnly: true }
   };
 
   // v0.8：解锁顺序按"能力需求"排——对空植物必须早于第一批飞行敌人
@@ -23,13 +24,13 @@
 
   var EVOLUTION = {
     names: {
-      beanflower:  ['豆弹花', '双豆花', '三连豆花', '机枪豆花', '星河豆神'],
-      hardnut:     ['硬壳果', '铁壳果', '冰川果', '熔岩果', '双界果王'],
-      frostmush:   ['霜绒菇', '双霜菇', '冰晶菇', '极寒菇', '永冻菇皇'],
-      flamecherry: ['焰樱桃', '双爆樱桃', '烈焰樱桃', '熔心樱桃', '炎爆樱神'],
-      chomper:     ['咬咬花', '大口花', '樱桃大口花', '巨口花', '吞天王'],
-      vine:        ['电藤蔓', '双电藤', '雷藤', '雷暴藤', '天罚雷藤'],
-      dandelion:   ['蒲公英', '双绒蒲公英', '飞羽蒲公英', '旋风蒲公英', '风神蒲公英']
+      beanflower:  ['葡萄射手', '双串葡萄', '三连葡萄', '葡萄机枪手', '星域葡萄王'],
+      hardnut:     ['椰子盾卫', '铁皮椰子', '冰甲椰子', '熔岩椰子', '双界椰子王'],
+      frostmush:   ['冰霜雪梨', '双心雪梨', '冰晶雪梨', '极寒雪梨', '永冻雪梨皇'],
+      flamecherry: ['火龙果炮', '双心火龙果', '烈焰火龙果', '熔心火龙果', '炎爆火龙神'],
+      chomper:     ['大嘴榴莲', '大口榴莲', '铁齿榴莲', '巨口榴莲', '吞天榴莲王'],
+      vine:        ['荔枝电网', '双枝荔枝', '雷枝荔枝', '雷暴荔枝', '天罚荔枝王'],
+      dandelion:   ['杨桃飞镖', '双星杨桃', '飞羽杨桃', '旋风杨桃', '风神杨桃王']
     },
     cost: [0, 100, 200, 350, 600],
     damageMul: [1, 1.6, 2.4, 3.5, 5.5],
