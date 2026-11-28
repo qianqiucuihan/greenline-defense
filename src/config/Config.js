@@ -13,6 +13,12 @@
     dandelion:   { id: 'dandelion',   name: '飞羽蒲公英', role: 'air',     cost: 150, cd: 12, hp: 120, damage: 35, interval: 1.0, range: 300, color: '#E6E9F0', dark: '#8A93A8', airOnly: true }
   };
 
+  // v0.7：植物解锁关卡（通关该关后获得），第 1 关开局已有 beanflower/hardnut
+  var PLANT_UNLOCK = {
+    beanflower: 1, hardnut: 1, frostmush: 2, flamecherry: 3,
+    chomper: 4, vine: 5, dandelion: 6
+  };
+
   var EVOLUTION = {
     names: {
       beanflower:  ['豆弹花', '双豆花', '三连豆花', '机枪豆花', '星河豆神'],
@@ -67,16 +73,18 @@
   // 小 Boss = 路障僵尸放大版（复用美术）；大 Boss = 铁桶王（几何绘制）。
   function makeLevel(n) {
     var waves = [];
-    var count = 7 + Math.floor(n / 2);          // 第1关 7 波，第12关 13 波
+    var count = 10 + Math.floor(n / 2);         // 第1关 10 波，第12关 16 波
     var miniWave = Math.ceil(count * 0.6);      // 小 Boss 出现在约 60% 处
     for (var w = 1; w <= count; w++) {
       var groups = [];
-      var base = 5 + w * 2 + n;
-      groups.push({ enemy: 'zombie', count: base, interval: Math.max(0.6, 1.4 - n * 0.03) });
-      if (n >= 2 && w >= 2) groups.push({ enemy: 'runner', count: Math.floor(w * 0.8), interval: 1.0 });
-      if (n >= 3 && w >= 3) groups.push({ enemy: 'bat', count: Math.floor(w * 0.7), interval: 1.1 });
-      if (n >= 5 && w >= 4) groups.push({ enemy: 'cone', count: Math.floor(w * 0.6), interval: 1.2 });
-      if (n >= 8 && w >= 5) groups.push({ enemy: 'stealth', count: Math.floor(w * 0.4), interval: 1.4 });
+      // v0.7：第 1-2 关保持新手宽松，第 3 关起明显加量
+      var density = n <= 2 ? 1 : (n <= 6 ? 1.5 : 2.2);
+      var base = Math.round((5 + w * 2 + n) * density);
+      groups.push({ enemy: 'zombie', count: base, interval: Math.max(0.5, 1.0 - n * 0.02) });
+      if (n >= 2 && w >= 2) groups.push({ enemy: 'runner', count: Math.floor(w * 1.2), interval: 0.8 });
+      if (n >= 3 && w >= 3) groups.push({ enemy: 'bat', count: Math.floor(w), interval: 0.9 });
+      if (n >= 5 && w >= 4) groups.push({ enemy: 'cone', count: Math.floor(w * 0.9), interval: 1.0 });
+      if (n >= 8 && w >= 5) groups.push({ enemy: 'stealth', count: Math.floor(w * 0.6), interval: 1.2 });
 
       // 小 Boss：路障僵尸放大 1.7 倍、3 倍血量（第 1 关也出现，提前建立 Boss 预期）
       if (w === miniWave) {
@@ -87,7 +95,8 @@
         groups.push({ enemy: 'bucketking', count: 1, interval: 1,
           mods: { hpMul: n === 1 ? 0.45 : 0.8 + n * 0.06 } });
       }
-      waves.push({ id: w, delay: w === 1 ? 0 : 10, groups: groups });
+      // v0.7：波次间隔 4.5 秒，重叠生成，节奏明显加快
+      waves.push({ id: w, delay: w === 1 ? 0 : 4.5, groups: groups });
     }
     return {
       id: '1-' + n,
@@ -182,6 +191,7 @@
     ACHIEVEMENTS: ACHIEVEMENTS,
     DAILY: DAILY,
     ADS: ADS,
+    PLANT_UNLOCK: PLANT_UNLOCK,
     HERO: HERO,
     plantList: ['beanflower', 'hardnut', 'frostmush', 'flamecherry', 'chomper', 'vine', 'dandelion']
   };
