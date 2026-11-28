@@ -22,6 +22,7 @@
     ACHIEVEMENTS: 'achievements',
     DAILY: 'daily',
     SETTINGS: 'settings',
+    CORE: 'core',
     INFINITE_RESULT: 'infiniteResult'
   };
 
