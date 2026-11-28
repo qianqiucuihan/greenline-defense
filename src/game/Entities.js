@@ -60,7 +60,7 @@
       var ov = GL.EvolutionSystem.attackOverride(this);
       var canHitStealth = cfg.role === 'aoe' || cfg.role === 'chain' || (ov && ov.canHitStealth);
       if (e.stealthActive && !canHitStealth) continue;
-      // 究极蒲公英：对空专精仍保留，但破隐时可锁定隐身地面单位
+      // 究极杨桃：对空专精仍保留，但破隐时可锁定隐身地面单位
       var airCheck = cfg.airOnly && !(ov && ov.canHitStealth);
       if (airCheck ? !e.flying : e.flying) continue;
       var d = U.dist(this.x, this.y, e.x, e.y);
@@ -215,51 +215,48 @@
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.globalAlpha = this.stealthActive ? 0.42 : 1;
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.fillStyle = this.hitFlash > 0 ? '#FFFFFF' : cfg.color;
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = this.stealthActive ? '#F2C14E' : '#3C3A34';
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(-r * 0.32, -r * 0.12, 3, 0, Math.PI * 2);
-    ctx.arc(r * 0.32, -r * 0.12, 3, 0, Math.PI * 2);
-    ctx.fillStyle = '#1F2A1B';
-    ctx.fill();
-    if (this.flying) {
-      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+
+    var img = GL.SpriteCache ? GL.SpriteCache.enemy(this.type) : null;
+    if (img && img.width && img.height) {
+      var h = r * 2.9;
+      var w = h * (img.width / img.height);
+      var bob = this.flying ? Math.sin(Date.now() / 260 + this.x * 0.08) * 3 : 0;
+      var top = r * 0.85 - h + bob;
+      ctx.drawImage(img, -w / 2, top, w, h);
+      // 受击白闪
+      if (this.hitFlash > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.min(0.65, this.hitFlash * 3.2);
+        ctx.drawImage(img, -w / 2, top, w, h);
+        ctx.restore();
+      }
+    } else {
+      // 占位（图片未就绪时）：圆 + 眼睛 + 飞行翅膀
       ctx.beginPath();
-      ctx.ellipse(-r, -r * 0.8, 12, 5, -0.4, 0, Math.PI * 2);
-      ctx.ellipse(r, -r * 0.8, 12, 5, 0.4, 0, Math.PI * 2);
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = this.hitFlash > 0 ? '#FFFFFF' : cfg.color;
       ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = this.stealthActive ? '#F2C14E' : '#3C3A34';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(-r * 0.32, -r * 0.12, 3, 0, Math.PI * 2);
+      ctx.arc(r * 0.32, -r * 0.12, 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#1F2A1B';
+      ctx.fill();
+      if (this.flying) {
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.beginPath();
+        ctx.ellipse(-r, -r * 0.8, 12, 5, -0.4, 0, Math.PI * 2);
+        ctx.ellipse(r, -r * 0.8, 12, 5, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.globalAlpha = 1;
 
-    // 铁桶王：铁桶头盔 + 金色王冠 + 肩甲，全部几何图形绘制
-    if (this.type === 'bucketking') {
-      ctx.fillStyle = '#6E7B8C';
-      ctx.fillRect(-r * 0.78, -r * 1.15, r * 1.56, r * 0.62);
-      ctx.fillStyle = '#B9C4D0';
-      ctx.fillRect(-r * 0.78, -r * 1.15, r * 1.56, r * 0.14);
-      ctx.fillStyle = '#F2C14E';
-      ctx.beginPath();
-      ctx.moveTo(-r * 0.6, -r * 1.15);
-      ctx.lineTo(-r * 0.6, -r * 1.55);
-      ctx.lineTo(-r * 0.2, -r * 1.3);
-      ctx.lineTo(0, -r * 1.68);
-      ctx.lineTo(r * 0.2, -r * 1.3);
-      ctx.lineTo(r * 0.6, -r * 1.55);
-      ctx.lineTo(r * 0.6, -r * 1.15);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#5C6478';
-      ctx.beginPath();
-      ctx.arc(-r * 0.92, r * 0.2, r * 0.34, 0, Math.PI * 2);
-      ctx.arc(r * 0.92, r * 0.2, r * 0.34, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (this.miniBoss) {
-      // 小 Boss：红色三角旗标记，表明是强化版
+    // 小 Boss：红色三角旗标记，表明是强化版
+    if (this.miniBoss) {
       ctx.fillStyle = '#E24B4A';
       ctx.beginPath();
       ctx.moveTo(-r * 0.5, -r - 4);
