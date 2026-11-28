@@ -49,6 +49,13 @@
         GL.SaveManager.data.stars[r.levelId] = Math.max(old, r.stars);
       }
       GL.SaveManager.data.stats.totalKills += r.kills;
+      // v0.7：通关后解锁新植物，并在结算页提示
+      var no = parseInt(r.levelId.split('-')[1], 10);
+      var gained = GL.SaveManager.unlockPlantsForLevel(no);
+      if (gained.length) {
+        r.unlocked = gained;
+        GL.Audio.play('achieve');
+      }
       GL.Achievements.check('level_end', { win: true, stars: r.stars });
       GL.Analytics.record('level_end', { level: r.levelId, stars: r.stars });
     }
