@@ -149,14 +149,23 @@
           startBattle('1-' + (no + 1), false);
         }
         else if (b.id === 'infinite') startBattle(null, true);
-        else if (b.id === 'map') state = battle.isInfinite ? GL.Scene.MENU : GL.Scene.LEVELS;
+        else if (b.id === 'map') {
+          state = battle.isInfinite ? GL.Scene.MENU : GL.Scene.LEVELS;
+          GL.AdService.maybeShowInterstitial();
+        }
         else if (b.id === 'double') {
-          GL.Platform.showRewardedAd(function (ok) {
+          var rid = battle.result && battle.result.levelId;
+          if (rid && GL.AdService.isDoubleUsed(rid)) {
+            battle.result.doubled = true;
+            return;
+          }
+          GL.AdService.showRewarded('rewardedDouble', function (ok) {
             if (!ok || !battle.result) return;
             if (!battle.result.infinite && battle.result.win) {
               var id = battle.result.levelId;
               GL.SaveManager.data.stars[id] = Math.min(3, (GL.SaveManager.data.stars[id] || 0) + 1);
               GL.SaveManager.save();
+              GL.AdService.markDoubleUsed(id);
               battle.result.doubled = true;
             } else {
               battle.energy += 200;
@@ -280,6 +289,7 @@
   GL.Main = {
     start: function () {
       GL.SaveManager.load();
+      GL.AdService.load();
       GL.Audio.startBgm();
       resize();
       if (typeof window !== 'undefined') window.addEventListener('resize', resize);
