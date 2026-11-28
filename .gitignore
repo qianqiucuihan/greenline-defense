@@ -10,3 +10,6 @@ dist/
 build/
 coverage/
 .workbuddy/
+
+# 素材切分中间产物
+tools/_tmp/
