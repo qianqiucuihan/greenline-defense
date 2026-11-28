@@ -122,14 +122,18 @@ assert(D.state() === 'battle' && D.battle().isInfinite, '应进入无限模式')
 // 8. 自动通关检查：合理布阵下第 1 关应能通关
 const s = new GL.BattleScene('1-1', false);
 s.start();
+// 第 1 关只解锁 beanflower / hardnut；模拟玩家持续补种与升级
 s.buildPlant(s.path.slots[0], 'beanflower');
-s.buildPlant(s.path.slots[1], 'beanflower');
-s.buildPlant(s.path.slots[2], 'frostmush');
-for (let i = 0; i < 2400 && !s.result; i++) {
+for (let i = 0; i < 5000 && !s.result; i++) {
   s.update(0.05);
-  if (i % 100 === 0 && s.energy > 400 && s.plants.length) {
+  if (i % 40 === 0) {
+    // 有钱就补种豆弹花（最多 8 株），再升级
+    if (s.energy >= 100 && s.plants.length < 8) {
+      const empty = s.path.slots.find(x => x.type === 'tower' && (!x.plant || x.plant.dead));
+      if (empty) s.buildPlant(empty, 'beanflower');
+    }
     const target = s.plants.find(p => p.level < 3);
-    if (target) s.evolvePlant(target);
+    if (target && s.energy > 300) s.evolvePlant(target);
   }
 }
 assert(s.result && s.result.win, '第 1 关合理布阵应可通关');
