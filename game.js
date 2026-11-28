@@ -10,6 +10,7 @@ require('./src/core/AdService.js');
 require('./src/config/Config.js');
 require('./src/game/PathController.js');
 require('./src/game/LevelDesign.js');
+require('./src/game/SpriteCache.js');
 require('./src/game/ArtRenderer.js');
 require('./src/game/Entities.js');
 require('./src/game/EvolutionSystem.js');
