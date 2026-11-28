@@ -3,20 +3,22 @@
   'use strict';
   var GL = root.GL;
 
+  // tag 用于建造菜单的能力标签，帮助玩家（尤其儿童）快速理解职能
   var PLANTS = {
-    beanflower:  { id: 'beanflower',  name: '豆弹花',     role: 'ranged',  cost: 100, cd: 3,  hp: 120, damage: 10, interval: 0.8, range: 260, color: '#57B85C', dark: '#2F7D36' },
-    hardnut:     { id: 'hardnut',     name: '硬壳果',     role: 'block',   cost: 50,  cd: 8,  hp: 500, damage: 0,  interval: 0,   range: 0,   color: '#D9A05B', dark: '#8A5A26' },
-    frostmush:   { id: 'frostmush',   name: '霜绒菇',     role: 'slow',    cost: 150, cd: 10, hp: 130, damage: 8,  interval: 1.2, range: 180, color: '#6FC7E8', dark: '#2E7F9E', slow: 0.4, slowTime: 2 },
-    flamecherry: { id: 'flamecherry', name: '焰樱桃',     role: 'aoe',     cost: 150, cd: 18, hp: 80,  damage: 180, interval: 0,   range: 120, color: '#E8603C', dark: '#9B2F18', oneShot: true },
-    chomper:     { id: 'chomper',     name: '咬咬花',     role: 'melee',   cost: 150, cd: 10, hp: 180, damage: 130, interval: 4.0, range: 95,  color: '#C95FA8', dark: '#7D3166' },
-    vine:        { id: 'vine',        name: '电藤蔓',     role: 'chain',   cost: 200, cd: 14, hp: 140, damage: 24, interval: 1.1, range: 230, color: '#F2C14E', dark: '#9B7615', chain: 3 },
-    dandelion:   { id: 'dandelion',   name: '飞羽蒲公英', role: 'air',     cost: 150, cd: 12, hp: 120, damage: 35, interval: 1.0, range: 300, color: '#E6E9F0', dark: '#8A93A8', airOnly: true }
+    beanflower:  { id: 'beanflower',  name: '豆弹花',     tag: '单体', role: 'ranged',  cost: 100, cd: 3,  hp: 120, damage: 10, interval: 0.8, range: 260, color: '#57B85C', dark: '#2F7D36' },
+    hardnut:     { id: 'hardnut',     name: '硬壳果',     tag: '阻挡', role: 'block',   cost: 50,  cd: 8,  hp: 500, damage: 0,  interval: 0,   range: 0,   color: '#D9A05B', dark: '#8A5A26' },
+    frostmush:   { id: 'frostmush',   name: '霜绒菇',     tag: '减速', role: 'slow',    cost: 150, cd: 10, hp: 130, damage: 8,  interval: 1.2, range: 180, color: '#6FC7E8', dark: '#2E7F9E', slow: 0.4, slowTime: 2 },
+    flamecherry: { id: 'flamecherry', name: '焰樱桃',     tag: '范围', role: 'aoe',     cost: 150, cd: 18, hp: 80,  damage: 180, interval: 0,   range: 120, color: '#E8603C', dark: '#9B2F18', oneShot: true },
+    chomper:     { id: 'chomper',     name: '咬咬花',     tag: '啃咬', role: 'melee',   cost: 150, cd: 10, hp: 180, damage: 130, interval: 4.0, range: 95,  color: '#C95FA8', dark: '#7D3166' },
+    vine:        { id: 'vine',        name: '电藤蔓',     tag: '连锁', role: 'chain',   cost: 200, cd: 14, hp: 140, damage: 24, interval: 1.1, range: 230, color: '#F2C14E', dark: '#9B7615', chain: 3 },
+    dandelion:   { id: 'dandelion',   name: '飞羽蒲公英', tag: '对空', role: 'air',     cost: 150, cd: 12, hp: 120, damage: 35, interval: 1.0, range: 300, color: '#E6E9F0', dark: '#8A93A8', airOnly: true }
   };
 
-  // v0.7：植物解锁关卡（通关该关后获得），第 1 关开局已有 beanflower/hardnut
+  // v0.8：解锁顺序按"能力需求"排——对空植物必须早于第一批飞行敌人
+  // 通关第 n 关后解锁对应植物；第 1 关开局已有 beanflower/hardnut
   var PLANT_UNLOCK = {
-    beanflower: 1, hardnut: 1, frostmush: 2, flamecherry: 3,
-    chomper: 4, vine: 5, dandelion: 6
+    beanflower: 1, hardnut: 1, frostmush: 2, dandelion: 3,
+    flamecherry: 4, chomper: 5, vine: 6
   };
 
   var EVOLUTION = {
@@ -82,8 +84,10 @@
       var base = Math.round((5 + w * 2 + n) * density);
       groups.push({ enemy: 'zombie', count: base, interval: Math.max(0.5, 1.0 - n * 0.02) });
       if (n >= 2 && w >= 2) groups.push({ enemy: 'runner', count: Math.floor(w * 1.2), interval: 0.8 });
-      if (n >= 3 && w >= 3) groups.push({ enemy: 'bat', count: Math.floor(w), interval: 0.9 });
+      // 飞行敌人从第 5 关起：此时玩家已通过第 3 关解锁对空植物，避免"打不到又躲不开"
+      if (n >= 5 && w >= 3) groups.push({ enemy: 'bat', count: Math.floor(w), interval: 0.9 });
       if (n >= 5 && w >= 4) groups.push({ enemy: 'cone', count: Math.floor(w * 0.9), interval: 1.0 });
+      // 隐身敌人从第 8 关起：此时范围/连锁植物均已解锁，可破隐
       if (n >= 8 && w >= 5) groups.push({ enemy: 'stealth', count: Math.floor(w * 0.6), interval: 1.2 });
 
       // 小 Boss：路障僵尸放大 1.7 倍、3 倍血量（第 1 关也出现，提前建立 Boss 预期）
@@ -181,6 +185,14 @@
     hp: 300
   };
 
+  // v0.8：玩家核心的自定义（命名 + 本机照片），照片只存本机、不上传
+  var CORE = {
+    defaultName: '绿野核心',
+    names: ['绿野核心', '萝卜队长', '小南瓜', '能量花苞', '星星堡垒', '西瓜小屋'],
+    maxNameLen: 6,
+    photoSize: 256
+  };
+
   GL.Config = {
     PLANTS: PLANTS,
     EVOLUTION: EVOLUTION,
@@ -193,6 +205,7 @@
     ADS: ADS,
     PLANT_UNLOCK: PLANT_UNLOCK,
     HERO: HERO,
+    CORE: CORE,
     plantList: ['beanflower', 'hardnut', 'frostmush', 'flamecherry', 'chomper', 'vine', 'dandelion']
   };
 })(typeof window !== 'undefined' ? window : (typeof GameGlobal !== 'undefined' ? GameGlobal : this));
