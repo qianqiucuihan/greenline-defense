@@ -54,29 +54,29 @@ const assert = (c, m) => { if (!c) throw new Error('断言失败: ' + m); };
   GL.SaveManager.reset();
   const init = GL.SaveManager.data.unlockedPlants.slice();
   assert(init.length === 2 && init.indexOf('beanflower') >= 0 && init.indexOf('hardnut') >= 0, '初始应只有 2 种植物');
-  assert(!GL.SaveManager.isPlantUnlocked('frostmush'), '冰霜雪梨初始应锁定');
+  assert(!GL.SaveManager.isPlantUnlocked('frostmush'), '冰镇冬瓜初始应锁定');
   const g1 = GL.SaveManager.unlockPlantsForLevel(1);
   assert(g1.length === 0, '第 1 关通关无新解锁（开局已有）');
   const g2 = GL.SaveManager.unlockPlantsForLevel(2);
-  assert(g2.length === 1 && GL.SaveManager.isPlantUnlocked('frostmush'), '通关 1-2 应解锁冰霜雪梨');
+  assert(g2.length === 1 && GL.SaveManager.isPlantUnlocked('frostmush'), '通关 1-2 应解锁冰镇冬瓜');
   // v0.8：对空植物必须在飞行敌人出现前到手，因此排在 1-3
   const g3 = GL.SaveManager.unlockPlantsForLevel(3);
-  assert(g3.length === 1 && GL.SaveManager.isPlantUnlocked('dandelion'), '通关 1-3 应解锁对空植物（杨桃飞镖）');
+  assert(g3.length === 1 && GL.SaveManager.isPlantUnlocked('dandelion'), '通关 1-3 应解锁对空植物（大葱伞兵）');
   const g4 = GL.SaveManager.unlockPlantsForLevel(4);
-  assert(g4.length === 1 && GL.SaveManager.isPlantUnlocked('flamecherry'), '通关 1-4 应解锁范围植物（火龙果炮）');
+  assert(g4.length === 1 && GL.SaveManager.isPlantUnlocked('flamecherry'), '通关 1-4 应解锁范围植物（番茄炸弹）');
   const g5 = GL.SaveManager.unlockPlantsForLevel(5);
-  assert(g5.length === 1 && GL.SaveManager.isPlantUnlocked('chomper'), '通关 1-5 应解锁近战植物（大嘴榴莲）');
+  assert(g5.length === 1 && GL.SaveManager.isPlantUnlocked('chomper'), '通关 1-5 应解锁近战植物（大嘴西瓜）');
   const g6 = GL.SaveManager.unlockPlantsForLevel(6);
-  assert(g6.length === 1 && GL.SaveManager.isPlantUnlocked('vine'), '通关 1-6 应解锁连锁植物（荔枝电网）');
+  assert(g6.length === 1 && GL.SaveManager.isPlantUnlocked('vine'), '通关 1-6 应解锁连锁植物（辣椒藤）');
   assert(GL.SaveManager.data.unlockedPlants.length === GL.Config.plantList.length, '通关 1-6 后应解锁全部 7 种植物');
   // 建造菜单拦截未解锁植物（用新存档，只有开局 2 种）
   GL.SaveManager.reset();
   const s = new GL.BattleScene('1-1', false);
   const slot = s.path.slots.find(x => x.type === 'tower');
   s.buildPlant(slot, 'vine');
-  assert(!slot.plant, '未解锁的荔枝电网不应能种植');
+  assert(!slot.plant, '未解锁的辣椒藤不应能种植');
   s.buildPlant(slot, 'beanflower');
-  assert(slot.plant, '已解锁的葡萄射手应能种植');
+  assert(slot.plant, '已解锁的花生射手应能种植');
 }
 
 // 4. 多套地图轮换
