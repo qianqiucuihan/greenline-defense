@@ -118,7 +118,8 @@
       }
 
       var y = list.length > 1 ? 868 : 778;
-      list.push({ id: 'double', label: '看广告领双倍奖励', x: 105, y: y, w: 540, h: 68, role: 'sub' });
+      var doubled = r && r.doubled;
+      list.push({ id: 'double', label: doubled ? '双倍奖励已领取 ✓' : '看广告领双倍奖励', x: 105, y: y, w: 540, h: 68, role: 'sub' });
       list.push({ id: 'map', label: '返回地图', x: 105, y: y + 82, w: 540, h: 62, role: 'ghost' });
       return list;
     },
