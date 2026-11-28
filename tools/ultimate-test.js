@@ -40,71 +40,71 @@ function enemyAt(scene, x, y) {
   return e;
 }
 
-// 1. 葡萄射手：贯穿 3 个目标
+// 1. 花生射手：贯穿 3 个目标
 {
   const { scene, plant } = makeUltimate('beanflower');
   const ov = GL.EvolutionSystem.attackOverride(plant);
-  assert(ov.chain === 3, '究极葡萄射手应贯穿 3 个目标');
+  assert(ov.chain === 3, '究极花生射手应贯穿 3 个目标');
   scene.spawnProjectile(plant, enemyAt(scene, 400, 600), plant.damage);
   assert(scene.projectiles[0].chain === 3, '投射物应带贯穿参数');
 }
 
-// 2. 椰子盾卫：死亡爆炸 + 冰冻
+// 2. 土豆卫士：死亡爆炸 + 冰冻
 {
   const { scene, plant } = makeUltimate('hardnut');
   const e = enemyAt(scene, plant.x + 30, plant.y);
   plant.dead = true;
   GL.EvolutionSystem.applyUltimatePassive(plant, scene);
-  assert(e.dead || e.hp < e.maxHp, '椰子盾卫死亡应炸伤周围敌人');
-  assert(e.slowRate > 0, '椰子盾卫死亡应冰冻周围敌人');
+  assert(e.dead || e.hp < e.maxHp, '土豆卫士死亡应炸伤周围敌人');
+  assert(e.slowRate > 0, '土豆卫士死亡应冰冻周围敌人');
 }
 
-// 3. 冰霜雪梨：强减速 + 周期冰晶伤害
+// 3. 冰镇冬瓜：强减速 + 周期冰晶伤害
 {
   const { scene, plant } = makeUltimate('frostmush');
   const e = enemyAt(scene, plant.x + 40, plant.y);
   const hp0 = e.hp;
   GL.EvolutionSystem.tick(plant, 3, scene);
-  assert(e.hp < hp0, '究极冰霜雪梨应造成周期冰晶伤害');
-  assert(e.slowRate >= 0.65, '究极冰霜雪梨减速应达到 70%');
+  assert(e.hp < hp0, '究极冰镇冬瓜应造成周期冰晶伤害');
+  assert(e.slowRate >= 0.65, '究极冰镇冬瓜减速应达到 70%');
 }
 
-// 4. 火龙果炮：爆炸范围 +50% 并留下灼烧区
+// 4. 番茄炸弹：爆炸范围 +50% 并留下灼烧区
 {
   const { scene, plant } = makeUltimate('flamecherry');
   const e = enemyAt(scene, plant.x + 100, plant.y);
   const hp0 = e.hp;
   const mul = GL.EvolutionSystem.onExplode(plant, scene);
-  assert(mul === 1.5, '究极火龙果炮爆炸范围应 ×1.5');
+  assert(mul === 1.5, '究极番茄炸弹爆炸范围应 ×1.5');
   assert(scene.burnZones && scene.burnZones.length === 1, '应生成灼烧区');
   scene.update(0.6);
   assert(e.hp < hp0, '灼烧区应持续造成伤害');
 }
 
-// 5. 大嘴榴莲：咀嚼减半 + 击杀返能
+// 5. 大嘴西瓜：咀嚼减半 + 击杀返能
 {
   const { plant } = makeUltimate('chomper');
-  assert(GL.EvolutionSystem.chewTime(plant) === plant.cfg.interval * 0.5, '究极大嘴榴莲咀嚼时间应减半');
-  assert(GL.EvolutionSystem.killRefund(plant) === 30, '究极大嘴榴莲击杀应返还 30 绿能');
+  assert(GL.EvolutionSystem.chewTime(plant) === plant.cfg.interval * 0.5, '究极大嘴西瓜咀嚼时间应减半');
+  assert(GL.EvolutionSystem.killRefund(plant) === 30, '究极大嘴西瓜击杀应返还 30 绿能');
 }
 
-// 6. 荔枝电网：弹射 +3
+// 6. 辣椒藤：弹射 +3
 {
   const { plant } = makeUltimate('vine');
   const ov = GL.EvolutionSystem.attackOverride(plant);
-  assert(ov.chain === plant.cfg.chain + 3, '究极荔枝电网弹射目标应 +3');
+  assert(ov.chain === plant.cfg.chain + 3, '究极辣椒藤弹射目标应 +3');
 }
 
-// 7. 杨桃飞镖：可攻击隐身敌人
+// 7. 大葱伞兵：可攻击隐身敌人
 {
   const { scene, plant } = makeUltimate('dandelion');
   const e = enemyAt(scene, plant.x + 50, plant.y);
   e.stealth = true; e.stealthActive = true;
   const ov = GL.EvolutionSystem.attackOverride(plant);
-  assert(ov.canHitStealth === true, '究极杨桃应可锁定隐身敌人');
+  assert(ov.canHitStealth === true, '究极大葱应可锁定隐身敌人');
   plant.timer = 0;
   plant.update(0.016, scene);
-  assert(scene.projectiles.length > 0, '究极杨桃应对隐身敌人开火');
+  assert(scene.projectiles.length > 0, '究极大葱应对隐身敌人开火');
 }
 
 console.log('究极技能测试通过：7 种植物专属能力全部生效');
