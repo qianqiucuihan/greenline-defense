@@ -36,6 +36,16 @@
       chomper: '咀嚼时间减半且击杀返还 30 绿能',
       vine: '弹射目标 +3 个',
       dandelion: '可攻击隐身敌人且伤害翻倍'
+    },
+    // v0.6：究极技能参数化，供战斗层统一读取
+    ultimateFx: {
+      beanflower:  { pierce: 3 },
+      hardnut:     { deathDamage: 200, deathRadius: 160, freeze: 2 },
+      frostmush:   { slow: 0.7, shardDamage: 12, shardInterval: 2 },
+      flamecherry: { radiusMul: 1.5, burnDamage: 30, burnDuration: 3 },
+      chomper:     { chewMul: 0.5, killRefund: 30 },
+      vine:        { chainBonus: 3 },
+      dandelion:   { canHitStealth: true }
     }
   };
 
@@ -134,6 +144,26 @@
     coreHp: 15
   };
 
+  // v0.6：广告位与频次配置（对应文档 5.1，儿童向已收紧）
+  // adUnitId 为占位值，提审前替换为微信/抖音后台申请的真实广告位 ID
+  var ADS = {
+    enabled: true,
+    unitIds: {
+      rewardedRevive:  'adunit-placeholder-revive',
+      rewardedDouble:  'adunit-placeholder-double',
+      rewardedDaily:   'adunit-placeholder-daily',
+      interstitial:    'adunit-placeholder-interstitial',
+      banner:          'adunit-placeholder-banner'
+    },
+    limits: {
+      revivePerRun: 1,
+      doublePerLevel: 1,
+      dailyPerDay: 2,
+      interstitialMinGapSec: 300,
+      interstitialPerDay: 2
+    }
+  };
+
   var HERO = {
     // 英雄队长：默认全自动，儿童无需操作
     damage: 16,
@@ -151,6 +181,7 @@
     SKILLS: SKILLS,
     ACHIEVEMENTS: ACHIEVEMENTS,
     DAILY: DAILY,
+    ADS: ADS,
     HERO: HERO,
     plantList: ['beanflower', 'hardnut', 'frostmush', 'flamecherry', 'chomper', 'vine', 'dandelion']
   };
