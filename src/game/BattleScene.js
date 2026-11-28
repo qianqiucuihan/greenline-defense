@@ -7,7 +7,14 @@
   function BattleScene(levelId, isInfinite) {
     this.levelId = levelId;
     this.isInfinite = !!isInfinite;
-    this.path = new GL.PathController();
+    // v0.7：按关卡轮换地图（1-1 用地图0，1-2 用地图1 ...）
+    var mapIndex = 0;
+    if (levelId && levelId.indexOf('1-') === 0) {
+      mapIndex = (parseInt(levelId.split('-')[1], 10) - 1) % GL.MAPS.length;
+    } else if (isInfinite) {
+      mapIndex = 3; // 无限模式固定锯齿林地
+    }
+    this.path = new GL.PathController(mapIndex);
     // 每日挑战关卡由日期种子生成
     this.level = isInfinite ? null : (levelId && levelId.indexOf('daily-') === 0
       ? GL.DailyChallenge.makeLevel()
@@ -56,6 +63,8 @@
   };
 
   BattleScene.prototype.spawnEnemy = function (type, mods) {
+    // 同屏敌人上限保护（文档 2.9 长稳指标）：超限时推迟生成，避免中低端机卡顿
+    if (this.enemies.length >= GL.Config.INFINITE.maxAlive) return;
     mods = mods || {};
     var e = new GL.Enemy(type, mods);
     if (this.isInfinite) e.damageBonus = this.waves.damageBonus;
@@ -131,6 +140,10 @@
   BattleScene.prototype.buildPlant = function (slot, typeId) {
     var cfg = GL.Config.PLANTS[typeId];
     if (!cfg) return;
+    if (!GL.SaveManager.isPlantUnlocked(typeId)) {
+      this.toast('通关 1-' + GL.Config.PLANT_UNLOCK[typeId] + ' 解锁', '#F09595');
+      return;
+    }
     if (this.energy < cfg.cost) { this.toast('绿能不足', '#F09595'); return; }
     if (slot.plant && !slot.plant.dead) return;
     if (slot.type === 'block' && cfg.role !== 'block') { this.toast('这里只能种阻挡植物', '#F09595'); return; }
