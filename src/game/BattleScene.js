@@ -64,15 +64,21 @@
 
   BattleScene.prototype.spawnProjectile = function (plant, target, damage) {
     var cfg = plant.cfg;
-    var chain = cfg.chain || 0;
-    if (plant.level >= 5 && plant.type === 'beanflower') chain = 3;
+    var ov = GL.EvolutionSystem.attackOverride(plant) || {};
+    var chain = ov.chain !== undefined ? ov.chain : (cfg.chain || 0);
     var p = new GL.Projectile(plant.x, plant.y - 18, target, damage, {
       color: cfg.color,
-      slow: cfg.slow || 0,
-      slowTime: cfg.slowTime || 0,
+      slow: ov.slow !== undefined ? ov.slow : (cfg.slow || 0),
+      slowTime: ov.slowTime !== undefined ? ov.slowTime : (cfg.slowTime || 0),
       chain: chain
     });
     this.projectiles.push(p);
+  };
+
+  // 灼烧区：究极焰樱桃留下，持续伤害
+  BattleScene.prototype.addBurnZone = function (x, y, radius, damage, duration) {
+    this.burnZones = this.burnZones || [];
+    this.burnZones.push({ x: x, y: y, r: radius, damage: damage, life: duration, maxLife: duration, tick: 0 });
   };
 
   BattleScene.prototype.applyDamage = function (enemy, damage, projectile) {
@@ -282,6 +288,23 @@
       pl.update(dt, this);
     }
     for (i = 0; i < this.enemies.length; i++) this.enemies[i].update(dt, this);
+
+    // 灼烧区持续伤害
+    if (this.burnZones) {
+      for (i = this.burnZones.length - 1; i >= 0; i--) {
+        var bz = this.burnZones[i];
+        bz.life -= dt;
+        bz.tick -= dt;
+        if (bz.tick <= 0) {
+          bz.tick = 0.5;
+          for (var bi = 0; bi < this.enemies.length; bi++) {
+            var be = this.enemies[bi];
+            if (!be.dead && U.dist(bz.x, bz.y, be.x, be.y) <= bz.r) be.takeDamage(bz.damage * 0.5);
+          }
+        }
+        if (bz.life <= 0) this.burnZones.splice(i, 1);
+      }
+    }
     if (this.phase === 'battle') this.hero.update(dt);
     for (i = 0; i < this.projectiles.length; i++) this.projectiles[i].update(dt, this);
 
@@ -290,6 +313,11 @@
       var e = this.enemies[i];
       if (e.dead) {
         this.energy += e.reward;
+        // 究极咬咬花：击杀返还绿能
+        for (var pi = 0; pi < this.plants.length; pi++) {
+          var refund = GL.EvolutionSystem.killRefund(this.plants[pi]);
+          if (refund) { this.energy += refund; break; }
+        }
         this.kills++;
         this.emitParticles(e.x, e.y, e.boss ? 24 : 6, '#F2C14E', e.boss ? 150 : 80);
         if (e.boss || e.type === 'bucketking') GL.Achievements.check('boss_kill', {});
@@ -349,6 +377,15 @@
       ctx.arc(fx.x, fx.y, fx.r * (1.15 - alpha * 0.15), 0, Math.PI * 2);
       ctx.fillStyle = fx.type === 'ice' ? 'rgba(111,199,232,' + (alpha * 0.45) + ')' : 'rgba(232,96,60,' + (alpha * 0.45) + ')';
       ctx.fill();
+    }
+    if (this.burnZones) {
+      for (i = 0; i < this.burnZones.length; i++) {
+        var bz = this.burnZones[i];
+        ctx.beginPath();
+        ctx.arc(bz.x, bz.y, bz.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(232,96,60,' + (0.12 + 0.18 * (bz.life / bz.maxLife)) + ')';
+        ctx.fill();
+      }
     }
     for (i = 0; i < this.plants.length; i++) this.plants[i].draw(ctx);
     this.hero.draw(ctx);
