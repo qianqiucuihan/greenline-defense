@@ -49,19 +49,48 @@
       } catch (e) { /* 忽略 */ }
     },
 
-    // 灰盒阶段：广告以模拟成功为主，正式接入时替换真实广告实例
-    showRewardedAd: function (onDone) {
+    // 激励视频：广告位 ID 来自配置，浏览器/未接入时模拟成功
+    showRewardedAd: function (slotKey, onDone) {
+      // 兼容旧调用：只传回调时默认用双倍奖励位
+      if (typeof slotKey === 'function') { onDone = slotKey; slotKey = 'rewardedDouble'; }
+      var cfg = GL.Config.ADS;
+      if (!cfg.enabled) { onDone(false); return; }
+      var unitId = (cfg.unitIds && cfg.unitIds[slotKey]) || 'adunit-placeholder';
       if (type === 'browser' || !api || !api.createRewardedVideoAd) {
         setTimeout(function () { onDone(true); }, 300);
         return;
       }
-      var ad = api.createRewardedVideoAd({ adUnitId: 'adunit-placeholder' });
+      var ad = api.createRewardedVideoAd({ adUnitId: unitId });
       ad.show().catch(function () { return ad.load().then(function () { return ad.show(); }); });
       var handler = function (res) {
         ad.offClose(handler);
         onDone(!!(res && res.isEnded));
       };
       ad.onClose(handler);
+    },
+
+    // 插屏：仅在关卡返回地图时调用，频次由 AdService 控制
+    showInterstitial: function () {
+      var cfg = GL.Config.ADS;
+      if (!cfg.enabled || type === 'browser' || !api || !api.createInterstitialAd) return;
+      var ad = api.createInterstitialAd({ adUnitId: cfg.unitIds.interstitial });
+      ad.show().catch(function () { return ad.load().then(function () { return ad.show(); }).catch(noop); });
+    },
+
+    showBanner: function () {
+      var cfg = GL.Config.ADS;
+      if (!cfg.enabled || type === 'browser' || !api || !api.createBannerAd) return;
+      if (this.bannerAd) return;
+      var sys = api.getSystemInfoSync ? api.getSystemInfoSync() : { windowWidth: 375, windowHeight: 667 };
+      this.bannerAd = api.createBannerAd({
+        adUnitId: cfg.unitIds.banner,
+        style: { left: 0, top: sys.windowHeight - 100, width: sys.windowWidth }
+      });
+      this.bannerAd.show().catch(noop);
+    },
+
+    hideBanner: function () {
+      if (this.bannerAd) { this.bannerAd.hide(); this.bannerAd.destroy(); this.bannerAd = null; }
     },
 
     // 统一输入：浏览器用 pointer/touch，小游戏用 wx/tt 的 touch 事件
