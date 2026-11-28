@@ -6,6 +6,7 @@ require('./src/core/EventBus.js');
 require('./src/core/ObjectPool.js');
 require('./src/core/SaveManager.js');
 require('./src/core/AudioManager.js');
+require('./src/core/AdService.js');
 require('./src/config/Config.js');
 require('./src/game/PathController.js');
 require('./src/game/ArtRenderer.js');
