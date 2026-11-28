@@ -82,7 +82,7 @@ assert(D.state() === 'battle', '点击关卡应进入战斗');
 let b = D.battle();
 assert(b && b.energy === 400, '第一关初始绿能应为 400');
 
-// 3. 种下豆弹花（塔位 t0 = 280,205）
+// 3. 种下葡萄射手（塔位 t0 = 280,205）
 D.click(280, 205);
 assert(b.buildMenu, '点击空塔位应打开建造菜单');
 D.click(100 + 20, 430 + 20);
@@ -102,12 +102,12 @@ assert(b.evolveMenu, '点击已种植物应打开进化菜单');
 GL.SaveManager.data.stars['1-1'] = 3;
 D.click(125 + 20, 745 + 20);
 assert(b.plants[0].level === 2, '植物应升级到 Lv2');
-assert(b.plants[0].name === '双豆花', 'Lv2 名称应为双豆花');
+assert(b.plants[0].name === '双串葡萄', 'Lv2 名称应为双串葡萄');
 
 // 6. 直接验证究极形态名称
 const p = b.plants[0];
 p.level = 4; p.applyStats(); p.evolve();
-assert(p.name === '星河豆神', 'Lv5 名称应为星河豆神');
+assert(p.name === '星域葡萄王', 'Lv5 名称应为星域葡萄王');
 
 // 7. 无限模式解锁与运行
 GL.SaveManager.data.stars['1-12'] = 3;
@@ -127,7 +127,7 @@ s.buildPlant(s.path.slots[0], 'beanflower');
 for (let i = 0; i < 5000 && !s.result; i++) {
   s.update(0.05);
   if (i % 40 === 0) {
-    // 有钱就补种豆弹花（最多 8 株），再升级
+    // 有钱就补种葡萄射手（最多 8 株），再升级
     if (s.energy >= 100 && s.plants.length < 8) {
       const empty = s.path.slots.find(x => x.type === 'tower' && (!x.plant || x.plant.dead));
       if (empty) s.buildPlant(empty, 'beanflower');
