@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>绿野防线 · 植物命名方案对比</title>
+<style>
+  :root{
+    --ink:#1f2a1b; --ink2:#4a5544; --muted:#8b9486;
+    --paper:#f6f2e6; --card:#fffdf7; --line:#e2dcc9;
+    --gold:#c98a12; --green:#3b6d11; --green-l:#eef6e2;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #eef6e2 0%, transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, #fbf3dc 0%, transparent 55%),
+      var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    padding:34px 26px 60px;
+    line-height:1.5;
+  }
+  header{max-width:1180px;margin:0 auto 26px;}
+  .eyebrow{font-size:12px;letter-spacing:.22em;color:var(--gold);font-weight:700;}
+  h1{font-size:30px;margin:8px 0 8px;letter-spacing:.02em;}
+  .sub{color:var(--ink2);font-size:14px;max-width:760px;}
+  .legend{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;color:var(--muted);}
+  .legend b{color:var(--ink2);font-weight:600;}
+
+  .grid{
+    max-width:1180px;margin:0 auto;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px;
+  }
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:18px 16px 16px;position:relative;
+    box-shadow:0 10px 26px rgba(60,70,40,.06);
+    display:flex;flex-direction:column;
+  }
+  .card.rec{border-color:#c9d9a8;box-shadow:0 14px 34px rgba(90,120,40,.14);}
+  .badge{
+    position:absolute;top:-11px;left:16px;background:var(--green);color:#fff;
+    font-size:11px;font-weight:700;letter-spacing:.08em;padding:4px 10px;border-radius:999px;
+  }
+  .card.rec .badge{background:var(--gold);}
+  .card h2{font-size:19px;margin-top:6px;}
+  .card .tagline{font-size:12.5px;color:var(--muted);margin:4px 0 14px;min-height:34px;}
+
+  .plant{border-top:1px dashed var(--line);padding:10px 0 9px;}
+  .plant:first-of-type{border-top:none;}
+  .phead{display:flex;align-items:center;gap:7px;margin-bottom:6px;}
+  .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 2px rgba(0,0,0,.06) inset;}
+  .role{font-size:10.5px;color:#fff;background:#8b9486;border-radius:5px;padding:1px 6px;letter-spacing:.04em;}
+  .role.air{background:#c98a12;}
+  .pnote{font-size:11px;color:var(--muted);margin-left:auto;}
+
+  .chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px;}
+  .nm{
+    font-size:12px;background:var(--green-l);color:#2c4a12;border-radius:7px;
+    padding:3px 7px;white-space:nowrap;
+  }
+  .nm.lv1{background:#f1efe6;color:#5d6157;}
+  .nm.ult{
+    background:linear-gradient(135deg,#ffe9ab,#f6c95a);color:#5a3a02;font-weight:700;
+    box-shadow:0 2px 8px rgba(201,138,18,.28);
+  }
+  .arrow{color:#c9c3ae;font-size:10px;}
+
+  footer{max-width:1180px;margin:26px auto 0;font-size:12.5px;color:var(--muted);}
+  footer b{color:var(--ink2);}
+  .note{background:#fff8e6;border:1px solid #f0e0b0;border-radius:12px;padding:12px 14px;margin-top:14px;color:#6b5417;font-size:12.5px;}
+  @media (max-width:720px){ h1{font-size:24px;} body{padding:22px 14px 40px;} }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">GREEN LINE DEFENSE · NAMING</div>
+  <h1>植物命名方案对比</h1>
+  <p class="sub">7 种植物 × 5 段进化，全部改用家庭常见果蔬命名（参考《植物大战僵尸》的"名字即功能"逻辑）。三种气质不同的方案，选定一个后我按名字重绘造型与配色。</p>
+  <div class="legend">
+    <span><b>Lv1</b> 基础形态</span>
+    <span><b>Lv2–4</b> 数量/武装递进</span>
+    <span><b>Lv5</b> 究极形态（金色标签）</span>
+    <span><b>角色</b> 单体 / 阻挡 / 减速 / 范围 / 啃咬 / 连锁 / 对空</span>
+  </div>
+</header>
+
+<div class="grid">
+
+  <!-- 方案 A -->
+  <section class="card rec">
+    <span class="badge">推荐</span>
+    <h2>A · 家常菜园</h2>
+    <p class="tagline">最贴近《植物大战僵尸》的直系命名：果蔬名 + 职能，一眼知道干什么，也最好记。</p>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#57B85C"></span><span class="role">单体</span><span class="pnote">射手</span></div>
+      <div class="chain">
+        <span class="nm lv1">花生射手</span><span class="arrow">→</span>
+        <span class="nm">双仁花生</span><span class="arrow">→</span>
+        <span class="nm">三连花生</span><span class="arrow">→</span>
+        <span class="nm">花生机枪手</span><span class="arrow">→</span>
+        <span class="nm ult">星域花生王</span>
+      </div>
+    </div>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#D9A05B"></span><span class="role">阻挡</span><span class="pnote">肉盾</span></div>
+      <div class="chain">
+        <span class="nm lv1">土豆卫士</span><span class="arrow">→</span>
+        <span class="nm">铁皮土豆</span><span class="arrow">→</span>
+        <span class="nm">冰甲土豆</span><span class="arrow">→</span>
+        <span class="nm">熔岩土豆</span><span class="arrow">→</span>
+        <span class="nm ult">双界土豆王</span>
+      </div>
+    </div>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#6FC7E8"></span><span class="role">减速</span><span class="pnote">控场</span></div>
+      <div class="chain">
+        <span class="nm lv1">冰镇冬瓜</span><span class="arrow">→</span>
+        <span class="nm">双瓤冬瓜</span><span class="arrow">→</span>
+        <span class="nm">冰晶冬瓜</span><span class="arrow">→</span>
+        <span class="nm">极寒冬瓜</span><span class="arrow">→</span>
+        <span class="nm ult">永冻冬瓜皇</span>
+      </div>
+    </div>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#E8603C"></span><span class="role">范围</span><span class="pnote">一次性爆破</span></div>
+      <div class="chain">
+        <span class="nm lv1">番茄炸弹</span><span class="arrow">→</span>
+        <span class="nm">双心番茄</span><span class="arrow">→</span>
+        <span class="nm">烈焰番茄</span><span class="arrow">→</span>
+        <span class="nm">熔心番茄</span><span class="arrow">→</span>
+        <span class="nm ult">炎爆番茄神</span>
+      </div>
+    </div>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#C95FA8"></span><span class="role">啃咬</span><span class="pnote">近战</span></div>
+      <div class="chain">
+        <span class="nm lv1">大嘴西瓜</span><span class="arrow">→</span>
+        <span class="nm">大口西瓜</span><span class="arrow">→</span>
+        <span class="nm">铁齿西瓜</span><span class="arrow">→</span>
+        <span class="nm">巨口西瓜</span><span class="arrow">→</span>
+        <span class="nm ult">吞天西瓜王</span>
+      </div>
+    </div>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#F2C14E"></span><span class="role">连锁</span><span class="pnote">弹射</span></div>
+      <div class="chain">
+        <span class="nm lv1">辣椒藤</span><span class="arrow">→</span>
+        <span class="nm">双椒藤</span><span class="arrow">→</span>
+        <span class="nm">雷椒藤</span><span class="arrow">→</span>
+        <span class="nm">雷暴辣椒</span><span class="arrow">→</span>
+        <span class="nm ult">天罚辣椒王</span>
+      </div>
+    </div>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#E6E9F0;box-shadow:0 0 0 1px #ccc inset"></span><span class="role air">对空</span><span class="pnote">只打飞行</span></div>
+      <div class="chain">
+        <span class="nm lv1">大葱伞兵</span><span class="arrow">→</span>
+        <span class="nm">双叶大葱</span><span class="arrow">→</span>
+        <span class="nm">飞羽大葱</span><span class="arrow">→</span>
+        <span class="nm">旋风大葱</span><span class="arrow">→</span>
+        <span class="nm ult">风神大葱王</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 方案 B -->
+  <section class="card">
+    <h2>B · 水果特攻队</h2>
+    <p class="tagline">全水果阵容，颜色更鲜艳、造型更好画，儿童一眼记住；代价是"阻挡/对空"的联想稍弱。</p>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#57B85C"></span><span class="role">单体</span><span class="pnote">射手</span></div>
+      <div class="chain">
+        <span class="nm lv1">葡萄射手</span><span class="arrow">→</span>
+        <span class="nm">双串葡萄</span><span class="arrow">→</span>
+        <span class="nm">三连葡萄</span><span class="arrow">→</span>
+        <span class="nm">葡萄机枪手</span><span class="arrow">→</span>
+        <span class="nm ult">星域葡萄王</span>
+      </div>
+    </div>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#D9A05B"></span><span class="role">阻挡</span><span class="pnote">肉盾</span></div>
+      <div class="chain">
+        <span class="nm lv1">椰子盾卫</span><span class="arrow">→</span>
+        <span class="nm">铁皮椰子</span><span class="arrow">→</span>
+        <span class="nm">冰甲椰子</span><span class="arrow">→</span>
+        <span class="nm">熔岩椰子</span><span class="arrow">→</span>
+        <span class="nm ult">双界椰子王</span>
+      </div>
+    </div>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#6FC7E8"></span><span class="role">减速</span><span class="pnote">控场</span></div>
+      <div class="chain">
+        <span class="nm lv1">冰霜雪梨</span><span class="arrow">→</span>
+        <span class="nm">双心雪梨</span><span class="arrow">→</span>
+        <span class="nm">冰晶雪梨</span><span class="arrow">→</span>
+        <span class="nm">极寒雪梨</span><span class="arrow">→</span>
+        <span class="nm ult">永冻雪梨皇</span>
+      </div>
+    </div>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#E8603C"></span><span class="role">范围</span><span class="pnote">一次性爆破</span></div>
+      <div class="chain">
+        <span class="nm lv1">火龙果炮</span><span class="arrow">→</span>
+        <span class="nm">双心火龙果</span><span class="arrow">→</span>
+        <span class="nm">烈焰火龙果</span><span class="arrow">→</span>
+        <span class="nm">熔心火龙果</span><span class="arrow">→</span>
+        <span class="nm ult">炎爆火龙神</span>
+      </div>
+    </div>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#C95FA8"></span><span class="role">啃咬</span><span class="pnote">近战</span></div>
+      <div class="chain">
+        <span class="nm lv1">大嘴榴莲</span><span class="arrow">→</span>
+        <span class="nm">大口榴莲</span><span class="arrow">→</span>
+        <span class="nm">铁齿榴莲</span><span class="arrow">→</span>
+        <span class="nm">巨口榴莲</span><span class="arrow">→</span>
+        <span class="nm ult">吞天榴莲王</span>
+      </div>
+    </div>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#F2C14E"></span><span class="role">连锁</span><span class="pnote">弹射</span></div>
+      <div class="chain">
+        <span class="nm lv1">荔枝电网</span><span class="arrow">→</span>
+        <span class="nm">双枝荔枝</span><span class="arrow">→</span>
+        <span class="nm">雷枝荔枝</span><span class="arrow">→</span>
+        <span class="nm">雷暴荔枝</span><span class="arrow">→</span>
+        <span class="nm ult">天罚荔枝王</span>
+      </div>
+    </div>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#E6E9F0;box-shadow:0 0 0 1px #ccc inset"></span><span class="role air">对空</span><span class="pnote">只打飞行</span></div>
+      <div class="chain">
+        <span class="nm lv1">杨桃飞镖</span><span class="arrow">→</span>
+        <span class="nm">双星杨桃</span><span class="arrow">→</span>
+        <span class="nm">飞羽杨桃</span><span class="arrow">→</span>
+        <span class="nm">旋风杨桃</span><span class="arrow">→</span>
+        <span class="nm ult">风神杨桃王</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 方案 C -->
+  <section class="card">
+    <h2>C · 厨房小分队</h2>
+    <p class="tagline">拟人绰号更活泼（大帅、宗师、雷帝），究极形态最"酷炫"；名字略长，低龄段记忆负担稍高。</p>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#57B85C"></span><span class="role">单体</span><span class="pnote">射手</span></div>
+      <div class="chain">
+        <span class="nm lv1">花生小枪手</span><span class="arrow">→</span>
+        <span class="nm">双枪花生</span><span class="arrow">→</span>
+        <span class="nm">三枪花生</span><span class="arrow">→</span>
+        <span class="nm">机枪花生</span><span class="arrow">→</span>
+        <span class="nm ult">星河花生大帅</span>
+      </div>
+    </div>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#D9A05B"></span><span class="role">阻挡</span><span class="pnote">肉盾</span></div>
+      <div class="chain">
+        <span class="nm lv1">土豆胖守卫</span><span class="arrow">→</span>
+        <span class="nm">铁皮胖土豆</span><span class="arrow">→</span>
+        <span class="nm">冰甲胖土豆</span><span class="arrow">→</span>
+        <span class="nm">熔岩胖土豆</span><span class="arrow">→</span>
+        <span class="nm ult">双界土豆大王</span>
+      </div>
+    </div>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#6FC7E8"></span><span class="role">减速</span><span class="pnote">控场</span></div>
+      <div class="chain">
+        <span class="nm lv1">冬瓜冰师傅</span><span class="arrow">→</span>
+        <span class="nm">双勺冬瓜</span><span class="arrow">→</span>
+        <span class="nm">冰晶冬瓜</span><span class="arrow">→</span>
+        <span class="nm">极寒冬瓜</span><span class="arrow">→</span>
+        <span class="nm ult">永冻冬瓜宗师</span>
+      </div>
+    </div>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#E8603C"></span><span class="role">范围</span><span class="pnote">一次性爆破</span></div>
+      <div class="chain">
+        <span class="nm lv1">番茄爆破手</span><span class="arrow">→</span>
+        <span class="nm">双响番茄</span><span class="arrow">→</span>
+        <span class="nm">烈焰番茄</span><span class="arrow">→</span>
+        <span class="nm">熔心番茄</span><span class="arrow">→</span>
+        <span class="nm ult">炎爆番茄元帅</span>
+      </div>
+    </div>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#C95FA8"></span><span class="role">啃咬</span><span class="pnote">近战</span></div>
+      <div class="chain">
+        <span class="nm lv1">西瓜大嘴哥</span><span class="arrow">→</span>
+        <span class="nm">大口西瓜</span><span class="arrow">→</span>
+        <span class="nm">铁齿西瓜</span><span class="arrow">→</span>
+        <span class="nm">巨口西瓜</span><span class="arrow">→</span>
+        <span class="nm ult">吞天西瓜霸主</span>
+      </div>
+    </div>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#F2C14E"></span><span class="role">连锁</span><span class="pnote">弹射</span></div>
+      <div class="chain">
+        <span class="nm lv1">辣椒电击手</span><span class="arrow">→</span>
+        <span class="nm">双椒电击</span><span class="arrow">→</span>
+        <span class="nm">雷椒电击</span><span class="arrow">→</span>
+        <span class="nm">雷暴辣椒</span><span class="arrow">→</span>
+        <span class="nm ult">天罚辣椒雷帝</span>
+      </div>
+    </div>
+
+    <div class="plant">
+      <div class="phead"><span class="dot" style="background:#E6E9F0;box-shadow:0 0 0 1px #ccc inset"></span><span class="role air">对空</span><span class="pnote">只打飞行</span></div>
+      <div class="chain">
+        <span class="nm lv1">大葱伞兵长</span><span class="arrow">→</span>
+        <span class="nm">双叶大葱</span><span class="arrow">→</span>
+        <span class="nm">飞羽大葱</span><span class="arrow">→</span>
+        <span class="nm">旋风大葱</span><span class="arrow">→</span>
+        <span class="nm ult">风神大葱元帅</span>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="note">
+    <b>选定后我会做什么：</b>① 更新配置里的名称与图鉴、建造菜单文案；② 按名字重画 35 个形态的造型（花生有仁、冬瓜有霜、番茄有引信，剪影优先）；
+    ③ 名字与职能对应上"对空/阻挡"标签，方便小朋友判断。植物内部编号（beanflower 等）保持不变，存档与测试不受影响。
+  </div>
+  <p style="margin-top:12px">也可以混搭：例如主体用 A，究极形态换成 C 的"大帅/宗师/雷帝"。告诉我你的组合即可。</p>
+</footer>
+</body>
+</html>
