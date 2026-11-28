@@ -137,9 +137,45 @@
         if (b.id === 'back') state = GL.Scene.MENU;
         else if (b.id === 'bgm') st.bgm = !st.bgm;
         else if (b.id === 'sfx') st.sfx = !st.sfx;
+        else if (b.id === 'core') { GL.UI.coreHint = ''; state = GL.Scene.CORE; }
         else if (b.id === 'heroMode') st.heroMode = st.heroMode === 'manual' ? 'auto' : 'manual';
         GL.SaveManager.save();
         GL.Audio.play('click');
+        return;
+      }
+      return;
+    }
+
+    if (state === GL.Scene.CORE) {
+      var cb = GL.UI.coreButtons();
+      for (i = 0; i < cb.length; i++) {
+        b = cb[i];
+        if (!hit(b, x, y)) continue;
+        GL.Audio.play('click');
+        if (b.id === 'back') { state = GL.Scene.SETTINGS; return; }
+        if (b.id === 'preset') { GL.SaveManager.setCoreName(b.name); return; }
+        if (b.id === 'clear') { GL.SaveManager.setCorePhoto(''); GL.UI.coreHint = '已恢复默认核心形象'; return; }
+        if (b.id === 'upload') {
+          if (!GL.Platform.canPickImage()) { GL.UI.coreHint = '当前环境不支持选图，请用预设名字'; return; }
+          GL.Platform.pickImage(function (src) {
+            if (!src) return;
+            GL.Platform.makeAvatar(src, function (avatar) {
+              GL.SaveManager.setCorePhoto(avatar);
+              GL.UI.coreHint = '照片已设为你的核心形象';
+              GL.Audio.play('achieve');
+            });
+          });
+          return;
+        }
+        if (b.id === 'rename') {
+          var ok = GL.Platform.promptText(GL.SaveManager.getCoreName(), function (text) {
+            if (text === null || text === undefined) return;
+            if (!GL.SaveManager.setCoreName(text)) GL.UI.coreHint = '名字不能为空';
+            else GL.UI.coreHint = '名字已更新';
+          });
+          if (!ok) GL.UI.coreHint = '当前环境不支持输入，请选上面的名字';
+          return;
+        }
         return;
       }
       return;
@@ -279,6 +315,8 @@
       GL.UI.drawDaily(ctx);
     } else if (state === GL.Scene.SETTINGS) {
       GL.UI.drawSettings(ctx);
+    } else if (state === GL.Scene.CORE) {
+      GL.UI.drawCore(ctx);
     } else if (state === GL.Scene.BATTLE && battle) {
       battle.drawWorld(ctx);
       GL.UI.drawBattleHUD(ctx, battle);
