@@ -93,6 +93,113 @@
       if (this.bannerAd) { this.bannerAd.hide(); this.bannerAd.destroy(); this.bannerAd = null; }
     },
 
+    // ---------- 核心自定义：图片加载 / 选图 / 裁剪 / 文字输入 ----------
+    // 统一把图片读成可绘制的 Image 对象（浏览器用 Image，小游戏用 wx.createImage）
+    loadImage: function (src, onLoad) {
+      if (!src) return false;
+      try {
+        if (type === 'browser') {
+          if (typeof Image === 'undefined') return false;
+          var img = new Image();
+          img.onload = function () { onLoad(img); };
+          img.onerror = function () { /* 加载失败保持默认形象 */ };
+          img.src = src;
+          return true;
+        }
+        if (api && api.createImage) {
+          var im = api.createImage();
+          im.onload = function () { onLoad(im); };
+          im.onerror = function () { /* 同上 */ };
+          im.src = src;
+          return true;
+        }
+      } catch (e) { /* 降级为默认形象 */ }
+      return false;
+    },
+
+    canPickImage: function () {
+      if (type === 'browser') return typeof document !== 'undefined' && !!document.createElement;
+      return !!(api && (api.chooseMedia || api.chooseImage));
+    },
+
+    // 选一张手机相册/本机图片，返回原始地址（dataURL 或本地临时路径）
+    pickImage: function (cb) {
+      if (type === 'browser') {
+        if (typeof document === 'undefined' || !document.createElement) { cb(null); return; }
+        var input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.style.display = 'none';
+        input.onchange = function () {
+          var file = input.files && input.files[0];
+          if (!file || typeof FileReader === 'undefined') { cb(null); return; }
+          var reader = new FileReader();
+          reader.onload = function () { cb(reader.result); };
+          reader.onerror = function () { cb(null); };
+          reader.readAsDataURL(file);
+        };
+        if (document.body && document.body.appendChild) document.body.appendChild(input);
+        input.click();
+        return;
+      }
+      if (!api) { cb(null); return; }
+      var done = function (res) {
+        var p = null;
+        if (res && res.tempFiles && res.tempFiles[0]) p = res.tempFiles[0].tempFilePath || res.tempFiles[0].path;
+        if (!p && res && res.tempFilePaths) p = res.tempFilePaths[0];
+        cb(p || null);
+      };
+      var fail = function () { cb(null); };
+      if (api.chooseMedia) api.chooseMedia({ count: 1, mediaType: ['image'], sizeType: ['compressed'], success: done, fail: fail });
+      else api.chooseImage({ count: 1, sizeType: ['compressed'], success: done, fail: fail });
+    },
+
+    // 居中裁成正方形并缩到 256px，导出 dataURL（体积约 20-40KB，可安全存本机）
+    makeAvatar: function (src, cb) {
+      var size = (GL.Config.CORE && GL.Config.CORE.photoSize) || 256;
+      this.loadImage(src, function (img) {
+        var c = null;
+        try {
+          if (type === 'browser' && typeof document !== 'undefined' && document.createElement) c = document.createElement('canvas');
+          else if (api && api.createCanvas) c = api.createCanvas();
+        } catch (e) { c = null; }
+        if (!c || !c.getContext) { cb(src); return; }
+        c.width = size;
+        c.height = size;
+        var cc = c.getContext('2d');
+        var w = img.width || size;
+        var h = img.height || size;
+        var s = Math.min(w, h);
+        try {
+          cc.drawImage(img, (w - s) / 2, (h - s) / 2, s, s, 0, 0, size, size);
+        } catch (e) { cb(src); return; }
+        var out = src;
+        try { if (c.toDataURL) out = c.toDataURL('image/jpeg', 0.82); } catch (e) { out = src; }
+        cb(out);
+      });
+    },
+
+    // 文字输入：浏览器用 prompt，小游戏用带 editable 的 showModal
+    promptText: function (defaultValue, cb) {
+      if (type === 'browser' && typeof window !== 'undefined' && window.prompt) {
+        var v = window.prompt('给你的核心起个名字（最多 6 个字）', defaultValue || '');
+        cb(v === null ? null : v);
+        return true;
+      }
+      if (api && api.showModal) {
+        api.showModal({
+          title: '核心命名',
+          editable: true,
+          placeholderText: '最多 6 个字',
+          content: defaultValue || '',
+          success: function (res) { cb(res && res.confirm ? (res.content || '') : null); },
+          fail: function () { cb(null); }
+        });
+        return true;
+      }
+      return false;
+    },
+
     // 统一输入：浏览器用 pointer/touch，小游戏用 wx/tt 的 touch 事件
     bindInput: function (handlers) {
       function pos(e) {
