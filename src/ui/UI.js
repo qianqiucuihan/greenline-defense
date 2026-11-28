@@ -203,6 +203,9 @@
         var y = 200 + i * 150;
         var cfg = GL.Config.PLANTS[pid];
         var isOpen = unlocked.indexOf(pid) >= 0;
+        if (!isOpen) {
+          U.text(ctx, '通关 1-' + GL.Config.PLANT_UNLOCK[pid] + ' 解锁', 65, y + 70, 16, '#888780', 'left');
+        }
         U.fillRound(ctx, 40, y, 670, 132, 16, '#FFFFFF');
         ctx.lineWidth = 2;
         ctx.strokeStyle = isOpen ? '#97C459' : '#D3D1C7';
@@ -386,14 +389,20 @@
           return;
         }
         var cfg = GL.Config.PLANTS[b.typeId];
+        var unlocked = GL.SaveManager.isPlantUnlocked(b.typeId);
         var afford = scene.energy >= cfg.cost;
-        U.fillRound(ctx, b.x, b.y, b.w, b.h, 12, afford ? cfg.dark : '#5F5E5A');
+        U.fillRound(ctx, b.x, b.y, b.w, b.h, 12, !unlocked ? '#3A3A3A' : (afford ? cfg.dark : '#5F5E5A'));
         ctx.beginPath();
         ctx.arc(b.x + 42, b.y + 50, 22, 0, Math.PI * 2);
-        ctx.fillStyle = cfg.color;
+        ctx.fillStyle = unlocked ? cfg.color : '#6B6B6B';
         ctx.fill();
-        U.text(ctx, cfg.name, b.x + 78, b.y + 35, 22, '#FFFFFF', 'left', '500');
-        U.text(ctx, cfg.cost + ' 绿能', b.x + 78, b.y + 68, 18, '#FAC775');
+        if (!unlocked) {
+          U.text(ctx, '🔒', b.x + 42, b.y + 50, 22, '#FFFFFF', 'center');
+          U.text(ctx, '通关 1-' + GL.Config.PLANT_UNLOCK[b.typeId] + ' 解锁', b.x + 78, b.y + 50, 17, 'rgba(255,255,255,0.65)', 'left');
+        } else {
+          U.text(ctx, cfg.name, b.x + 78, b.y + 35, 22, '#FFFFFF', 'left', '500');
+          U.text(ctx, cfg.cost + ' 绿能', b.x + 78, b.y + 68, 18, '#FAC775');
+        }
       });
     },
 
@@ -439,7 +448,12 @@
       }
       U.text(ctx, '击杀 ' + r.kills + ' · 漏怪 ' + r.leaked, 375, 525, 24, '#FFFFFF', 'center');
       U.text(ctx, r.infinite ? ('坚持到第 ' + r.wave + ' 波') : ('关卡 ' + r.levelId), 375, 570, 22, '#C0DD97', 'center');
-      U.text(ctx, r.win && !r.infinite ? '继续前进，下一关等你！' : (r.win ? '再来挑战更高的波数！' : '再试一次，你可以的！'), 375, 620, 20, 'rgba(255,255,255,0.7)', 'center');
+      if (r.unlocked && r.unlocked.length) {
+        U.fillRound(ctx, 105, 608, 540, 40, 10, '#3B6D11');
+        U.text(ctx, '新植物解锁：' + r.unlocked.join('、'), 375, 628, 19, '#FFFFFF', 'center', '500');
+      } else {
+        U.text(ctx, r.win && !r.infinite ? '继续前进，下一关等你！' : (r.win ? '再来挑战更高的波数！' : '再试一次，你可以的！'), 375, 620, 20, 'rgba(255,255,255,0.7)', 'center');
+      }
       if (r.infinite) {
         var best = GL.SaveManager.data.infinite.bestWave;
         U.text(ctx, '历史最高：第 ' + best + ' 波', 375, 665, 22, '#FAC775', 'center');
