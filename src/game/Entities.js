@@ -47,6 +47,7 @@
     if (this.flash > 0) this.flash -= dt;
     if (this.chew > 0) { this.chew -= dt; return; }
     this.timer -= dt;
+    GL.EvolutionSystem.tick(this, dt, scene);
     if (this.timer > 0 || this.damage <= 0) return;
 
     var cfg = this.cfg;
@@ -56,8 +57,12 @@
     for (var i = 0; i < candidates.length; i++) {
       var e = candidates[i];
       if (e.dead) continue;
-      if (cfg.airOnly ? !e.flying : e.flying) continue;
-      if (e.stealthActive && cfg.role !== 'aoe' && cfg.role !== 'chain') continue;
+      var ov = GL.EvolutionSystem.attackOverride(this);
+      var canHitStealth = cfg.role === 'aoe' || cfg.role === 'chain' || (ov && ov.canHitStealth);
+      if (e.stealthActive && !canHitStealth) continue;
+      // 究极蒲公英：对空专精仍保留，但破隐时可锁定隐身地面单位
+      var airCheck = cfg.airOnly && !(ov && ov.canHitStealth);
+      if (airCheck ? !e.flying : e.flying) continue;
       var d = U.dist(this.x, this.y, e.x, e.y);
       if (d > cfg.range * this.size) continue;
       var score = e.dist;
@@ -67,12 +72,15 @@
 
     this.timer = cfg.interval;
     if (cfg.oneShot) {
-      scene.explode(this.x, this.y, cfg.range * this.size, this.damage, 'fire');
+      var radius = cfg.range * this.size;
+      var mul = GL.EvolutionSystem.onExplode(this, scene);
+      if (mul) radius *= mul;
+      scene.explode(this.x, this.y, radius, this.damage, 'fire');
       this.dead = true;
       return;
     }
     if (cfg.role === 'melee') {
-      this.chew = cfg.interval;
+      this.chew = GL.EvolutionSystem.chewTime(this);
       scene.applyDamage(target, this.damage, null);
       return;
     }
