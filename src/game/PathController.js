@@ -76,6 +76,26 @@
 
   GL.MAPS = MAPS;
 
+  // 核心形象缓存：玩家上传的照片只解析一次，避免每帧建 Image
+  var CoreAvatar = {
+    _src: null,
+    _img: null,
+    get: function () {
+      var src = GL.SaveManager.getCorePhoto ? GL.SaveManager.getCorePhoto() : '';
+      if (src !== this._src) {
+        this._src = src;
+        this._img = null;
+        if (src) {
+          var self = this;
+          GL.Platform.loadImage(src, function (img) { if (self._src === src) self._img = img; });
+        }
+      }
+      return this._img;
+    },
+    invalidate: function () { this._src = null; this._img = null; }
+  };
+  GL.CoreAvatar = CoreAvatar;
+
   function PathController(mapIndex) {
     var map = MAPS[((mapIndex || 0) % MAPS.length + MAPS.length) % MAPS.length];
     this.map = map;
@@ -152,15 +172,8 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // 核心
-    ctx.beginPath();
-    ctx.arc(this.core.x, this.core.y, 36, 0, Math.PI * 2);
-    ctx.fillStyle = '#4FC3F7';
-    ctx.fill();
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.stroke();
-    GL.Utils.text(ctx, '核心', this.core.x, this.core.y, 16, '#FFFFFF', 'center', '500');
+    // 核心：支持玩家上传的照片与自定义名字
+    this.drawCore(ctx);
 
     // 塔位与阻挡位
     this.slots.forEach(function (s) {
@@ -176,6 +189,54 @@
         GL.Utils.text(ctx, '+', s.x, s.y - 1, 26, 'rgba(59,109,17,0.75)', 'center', '500');
       }
     });
+  };
+
+  // 核心绘制：照片优先（圆形裁剪），否则默认能量核心；下方带名字标签
+  PathController.prototype.drawCore = function (ctx) {
+    var cx = this.core.x;
+    var cy = this.core.y;
+    var r = 36;
+    var img = GL.CoreAvatar ? GL.CoreAvatar.get() : null;
+
+    // 白色底圈，让照片有呼吸感
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+
+    if (img) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
+      ctx.restore();
+    } else {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#4FC3F7';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.6, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fill();
+      U.text(ctx, '核心', cx, cy, 15, '#FFFFFF', 'center', '500');
+    }
+
+    // 金色描边：把"我的核心"和其他单位区分开
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#FFD166';
+    ctx.stroke();
+
+    // 名字标签（贴在核心上方）
+    var name = GL.SaveManager.getCoreName ? GL.SaveManager.getCoreName() : '核心';
+    ctx.font = '500 15px sans-serif';
+    var tw = (ctx.measureText ? ctx.measureText(name).width : 40) + 26;
+    var w = Math.min(210, Math.max(70, tw));
+    U.fillRound(ctx, cx - w / 2, cy - r - 36, w, 28, 14, 'rgba(24,36,28,0.75)');
+    U.text(ctx, name, cx, cy - r - 22, 15, '#FFE7A8', 'center', '500');
   };
 
   GL.PathController = PathController;
